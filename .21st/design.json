@@ -1,0 +1,10 @@
+{
+  "landing": {
+    "decision": "Orbit",
+    "decidedAt": "2026-11-28",
+    "summary": "WebGL two-ring hero (three.js) + pinned CSS-3D phone story through the five prayers + live-demo bento + 7-theme View Transition switcher.",
+    "rejected": ["Two Worlds (split-screen convergence)", "Living Demo (interactive phone as the page)"],
+    "stack": "Astro static, three.js (lazy), Motion scroll/inView, anime.js, Lenis",
+    "references": ["ruixen.ui/phone-scroll-hero", "manuarora700/container-scroll-animation", "themeocean/animated-3d-perspective-hero-with-floating-glass-layers", "1haim/card-tilt-depth", "sarmaasis/bento-features"]
+  }
+}

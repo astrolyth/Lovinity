@@ -1,0 +1,10 @@
+---
+// A real app screen (public/app/*.dc.html, running on its own logic) inside a phone bezel.
+interface Props { screen: string; title: string; scale?: number }
+const { screen, title, scale = 0.8 } = Astro.props;
+---
+<div class="app-phone" style={`--k:${scale}`}>
+  <div class="app-phone-glass">
+    <iframe src={`/app/${screen}.dc.html`} title={`${title}, a live Lovinity screen`} loading="lazy"></iframe>
+  </div>
+</div>

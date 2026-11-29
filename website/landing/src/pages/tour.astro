@@ -1,0 +1,87 @@
+---
+import '../styles/global.css';
+import AppScreen from '../components/AppScreen.astro';
+
+// Every screen here is the app's own design file running live (public/app/*.dc.html).
+const groups = [
+  { id: 'start', label: 'Getting started', items: [
+    ['Welcome', 'Welcome', 'A calm first screen: what Lovinity is, in one breath.'],
+    ['Onboarding', 'Onboarding', 'Your name, whether you\u2019re the husband or the wife (it shapes a few screens), and where you pray, so prayer times are worked out on your phone.'],
+    ['Auth', 'Sign in', 'Sign in with a password or an emailed 6-digit code, and reset it in a few taps.'],
+    ['Pair', 'Pair with your spouse', 'Share an invite code or a QR. Exactly two people, ever.'],
+  ] },
+  { id: 'deen', label: 'Deen', items: [
+    ['Main', 'Home', 'The next prayer, who has prayed today, and every feature one tap away under Deen, Us and Home.'],
+    ['Daily', 'Today', 'The verse of the day, a question for you both, gratitude and the next short lesson.'],
+    ['Prayer', 'Prayer log', 'Five prayers for each of you, counted on each of your local days, with Qibla built in.'],
+    ['Tasbih', 'Tasbih', 'Count dhikr together; your spouse’s count arrives live.'],
+    ['Duas', 'Duas & adhkar', 'A sourced library, morning and evening adhkar, and a dua for today.'],
+  ] },
+  { id: 'us', label: 'Us', items: [
+    ['Us', 'Us', 'Your anniversary, love map progress, gentle care suggestions and date ideas.'],
+    ['Chat', 'Chat', 'Encrypted messages, reactions, replies, voice notes, media and live location.'],
+    ['Moments', 'Moments', 'One live shot a day each. Theirs stays veiled until you share yours.'],
+    ['Wall', 'Our Wall', 'Your private feed of things shared from other apps, with reactions and comments.'],
+    ['Letters', 'Letters', 'Write now, sealed until the day you choose.'],
+    ['Cycle', 'Cycle', 'Her private tracker. Prayer reminders pause during her period with a ghusl reminder after, and she chooses what he sees.'],
+  ] },
+  { id: 'home', label: 'Home', items: [
+    ['Plan', 'This week', 'Plans and dinner for each day, a shared grocery list and recipes.'],
+    ['Notifications', 'Notifications', 'Sealed letters, streak milestones and new plans. Mark read, clear or undo.'],
+    ['Settings', 'Settings', 'Calculation method, Asr time, adhan reminders, seven themes, Face ID lock and verified encryption.'],
+  ] },
+];
+---
+<html lang="en" data-theme="midnight">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tour · Lovinity</title>
+  <meta name="description" content="Every Lovinity screen, live and exactly as it is in the app." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap" />
+</head>
+<body>
+  <nav class="nav" aria-label="Main">
+    <a class="logo" href="/"><img src="/brand/lovinity-mark.svg" alt="" width="34" height="24" />Lovinity</a>
+    <div class="links">{groups.map((g) => <a href={`#${g.id}`}>{g.label}</a>)}</div>
+    <a class="btn primary" href="/#join">Join the waitlist</a>
+  </nav>
+
+  <main class="tour">
+    <header class="wrap tour-head">
+      <span class="eyebrow">The tour</span>
+      <h1 class="disp">Every screen, <span class="grad">exactly as it is.</span></h1>
+      <p>These aren't pictures. Each phone below runs the real Lovinity screen design, so tap, switch, count and scroll as you would in the app.</p>
+    </header>
+
+    {groups.map((g) => (
+      <section class="wrap tour-group" id={g.id}>
+        <h2 class="disp">{g.label}</h2>
+        <div class="tour-grid">
+          {g.items.map(([screen, name, desc]) => (
+            <article class="tour-item">
+              <AppScreen screen={screen} title={name} scale={0.7} />
+              <h3>{name}</h3>
+              <p>{desc}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <div class="wrap" style="text-align:center;padding:10vh 0 14vh">
+      <a class="btn primary" href="/#join">Join the waitlist</a>
+    </div>
+  </main>
+
+  <script>
+    try {
+      const t = localStorage.getItem('lov-theme');
+      if (t) document.documentElement.dataset.theme = t;
+    } catch {}
+  </script>
+</body>
+</html>

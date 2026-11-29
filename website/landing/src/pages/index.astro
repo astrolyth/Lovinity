@@ -1,0 +1,505 @@
+---
+import '../styles/global.css';
+import { cast, scene, couple } from '../lib/characters';
+import AppScreen from '../components/AppScreen.astro';
+
+const chapters = [
+  { prayer: 'Fajr', ar: 'الفجر', time: '05:12', title: 'Wake up to each other.', body: 'Your home screen opens on the two of you: the next prayer, who has prayed, and a soft nudge when your spouse is up before you.', chips: ['Shared home', 'Prayer nudges', 'Home-screen widget'] },
+  { prayer: 'Dhuhr', ar: 'الظهر', time: '12:48', title: 'Talk like no one is listening. No one is.', body: 'Chat, voice notes, live location and long-form letters, end-to-end encrypted with the Signal protocol. Only two keys exist.', chips: ['E2E chat', 'Voice notes', 'Live location', 'Letters'] },
+  { prayer: 'Asr', ar: 'العصر', time: '16:20', title: 'Share what’s happening, right now.', body: 'One live photo or a 3-second clip. Theirs stays veiled until you share yours, and every day closes into a split-screen vlog.', chips: ['Moments', 'Replies', 'Daily vlog'] },
+  { prayer: 'Maghrib', ar: 'المغرب', time: '19:03', title: 'Pray apart, together.', body: 'A shared prayer log that counts each prayer on each spouse’s own local day, so the streak stays honest across time zones.', chips: ['Prayer log', 'Together streak', 'Qibla'] },
+  { prayer: 'Isha', ar: 'العشاء', time: '20:31', title: 'End the day in dhikr.', body: 'A tasbih you both count into, a library of duas for marriage, and a plan for tomorrow, made together.', chips: ['Tasbih', 'Dua library', 'Plans & groceries'] },
+];
+
+const themes = [
+  { id: 'midnight', label: 'Midnight', c1: '#0A0A0A', c2: '#F2C14E', c3: '#E9A6A0' },
+  { id: 'emerald', label: 'Emerald', c1: '#06110D', c2: '#E3C26F', c3: '#F0A9A0' },
+  { id: 'lapis', label: 'Lapis', c1: '#070B16', c2: '#8EC5FF', c3: '#F2B6C9' },
+  { id: 'rose', label: 'Rose', c1: '#0C0809', c2: '#F0A2B0', c3: '#F2C14E' },
+  { id: 'desert', label: 'Desert', c1: '#120C08', c2: '#E8875A', c3: '#E9C46A' },
+  { id: 'sandstone', label: 'Sandstone', c1: '#F6F1E7', c2: '#B8862B', c3: '#C76B62' },
+  { id: 'pearl', label: 'Pearl', c1: '#F3F6F4', c2: '#1F8A5B', c3: '#D9776B' },
+];
+
+const promise = 'A private space for two. No feed, no followers, no ads. Your prayers, letters and moments are encrypted on your phone and only your spouse holds the other key.'.split(' ');
+const marquee = ['Shared prayer log', 'Encrypted chat', 'Moments vlog', 'Tasbih together', 'Qibla', 'Dua library', 'Letters', 'Live location', 'Face ID', 'Seven themes'];
+const tz = [['Asia/Dhaka', 'Dhaka'], ['Europe/London', 'London'], ['Asia/Dubai', 'Dubai'], ['Asia/Kuala_Lumpur', 'Kuala Lumpur'], ['Africa/Lagos', 'Lagos'], ['America/Toronto', 'Toronto']];
+// Moments demo: what each of them shot at roughly the same moment (Toronto / Dhaka).
+const scenes = [
+  { t: '07:40', you: { l: 'Morning chai', svg: scene({ bg: 'kitchen', who: cast.yusuf, prop: 'chai', x: 22 }) }, them: { l: 'Maghrib light', svg: scene({ bg: 'sunset', who: cast.maryam, x: 30 }) } },
+  { t: '12:15', you: { l: 'Walk to work', svg: scene({ bg: 'street', who: cast.yusuf, x: 40 }) }, them: { l: 'Ammu\u2019s biryani', svg: scene({ bg: 'dinner', who: cast.maryam, x: 14 }) } },
+  { t: '17:42', you: { l: 'Rain on the bus', svg: scene({ bg: 'rain', who: cast.yusuf, x: 40 }) }, them: { l: 'Can\u2019t sleep', svg: scene({ bg: 'night', who: cast.maryam, prop: 'phone', x: 22 }) } },
+  { t: '21:10', you: { l: 'Isha at the masjid', svg: scene({ bg: 'masjid', who: cast.yusuf, x: 40 }) }, them: { l: 'Fajr, first light', svg: scene({ bg: 'dawn', who: cast.maryam, prop: 'tasbih', x: 40 }) } },
+];
+const sceneStyle = (_: unknown) => '';
+
+// Icons are the app's own glyph paths (website/project/*.dc.html), lucide-style 24px strokes.
+const ico: Record<string, string> = {
+  prayer: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  streak: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+  qibla: '<circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z"/>',
+  tasbih: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="3" r="1.5"/><circle cx="19" cy="17" r="1.5"/><circle cx="5" cy="17" r="1.5"/>',
+  duas: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+  verse: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+  question: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+  learn: '<path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
+  gratitude: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/>',
+  chat: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+  moments: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+  vlog: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="m10 8 6 4-6 4Z"/>',
+  wall: '<rect width="7" height="9" x="3" y="3" rx="1.5"/><rect width="7" height="5" x="14" y="3" rx="1.5"/><rect width="7" height="9" x="14" y="12" rx="1.5"/><rect width="7" height="5" x="3" y="16" rx="1.5"/>',
+  letters: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+  lovemap: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  dates: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+  cycle: '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
+  care: '<path d="M11 14h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16"/><path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 15 6 6"/>',
+  calendar: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  meals: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+  groceries: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  recipes: '<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M12 11h4M12 16h4M8 11h.01M8 16h.01"/>',
+  location: '<polygon points="3 11 22 2 13 21 11 13 3 11"/>',
+  widget: '<rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/>',
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  pair: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  palette: '<circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 0 0 0 20c.93 0 1.5-.75 1.5-1.65 0-.44-.17-.84-.44-1.13-.27-.29-.43-.68-.43-1.12a1.64 1.64 0 0 1 1.67-1.67h1.99A5.56 5.56 0 0 0 22 10.88C22 5.97 17.52 2 12 2z"/>',
+  lock: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  key: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',
+  face: '<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M9 9h.01M15 9h.01M8 15c2 2 6 2 8 0"/>',
+  heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+  mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/>',
+  image: '<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>',
+  check: '<path d="M18 6 7 17l-5-5M22 10l-7.5 7.5L13 16"/>',
+  share: '<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/>',
+  pin: '<path d="M12 17v5M9 10.8a2 2 0 0 1-1.1 1.8l-1.8.9A2 2 0 0 0 5 15.2V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.8a2 2 0 0 0-1.1-1.8l-1.8-.9A2 2 0 0 1 15 10.8V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>',
+  noads: '<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+};
+
+// Grouped the way the app's own Home screen groups them: Deen · Us · Home.
+const featureGroups = [
+  { id: 'deen', label: 'Deen', items: [
+    ['Prayer log', 'Both of you, five a day', 'prayer'],
+    ['Streak', 'Grows when you both pray', 'streak'],
+    ['Qibla', 'Face the Kaaba anywhere', 'qibla'],
+    ['Tasbih', 'Count dhikr together', 'tasbih'],
+    ['Duas', 'Library & adhkar, sourced', 'duas'],
+    ['Verse', 'One ayah every day', 'verse'],
+    ['Question', 'One a day, for you both', 'question'],
+    ['Learn', 'Short lessons, then compare', 'learn'],
+    ['Gratitude', 'Thankful for each other', 'gratitude'],
+  ] },
+  { id: 'us', label: 'Us', items: [
+    ['Chat', 'Encrypted, voice & media', 'chat'],
+    ['Moments', 'Veiled until you share', 'moments'],
+    ['Daily vlog', 'Your day, split-screen', 'vlog'],
+    ['Wall', 'Albums with reactions', 'wall'],
+    ['Letters', 'Sealed until a date', 'letters'],
+    ['Love map', 'How well you know them', 'lovemap'],
+    ['Dates', 'Halal ideas, near or far', 'dates'],
+    ['Cycle', 'She chooses what to share', 'cycle'],
+    ['Care', 'Gentle, sourced guidance', 'care'],
+  ] },
+  { id: 'home', label: 'Home', items: [
+    ['Calendar', 'Gregorian and Hijri', 'calendar'],
+    ['Week plan', 'Plans & dinner by day', 'meals'],
+    ['Groceries', 'See who’s buying what', 'groceries'],
+    ['Recipes', 'Dishes you cook together', 'recipes'],
+    ['Location', 'Share live, end any time', 'location'],
+    ['Widgets', 'Prayer on your home screen', 'widget'],
+    ['Alerts', 'Letters, streaks & plans', 'bell'],
+    ['Pairing', 'Invite code or QR', 'pair'],
+    ['Themes', 'Seven, switch any time', 'palette'],
+  ] },
+];
+const privacy = [['lock', 'Signal-protocol encryption'], ['key', 'Keys made on your phone'], ['face', 'Face ID sign-in'], ['noads', 'No ads, no feed']];
+
+const chatPoints = [
+  ['lock', 'End-to-end encrypted', 'Signal protocol on every message. The lock is on every chat.'],
+  ['heart', 'Long-press to react', '❤️ 🤲 😂 😮 🥹 👍, or reply with a quote.'],
+  ['mic', 'Voice notes', 'Say it in your own voice when typing isn\u2019t enough.'],
+  ['image', 'Photos & video', 'Shared in chat, opened full-screen.'],
+  ['location', 'Live location', 'Share where you are, end it any time.'],
+  ['check', 'Read receipts & typing', '✓ sent, ✓✓ delivered, tinted when read.'],
+];
+const wallPoints = [
+  ['share', 'Share from any app', 'YouTube, Instagram, TikTok or any article: tap Share, pick Lovinity.'],
+  ['wall', 'Albums', 'Recipes, Places, Home, Funny, Deen. Everything filed where you\u2019ll find it.'],
+  ['heart', 'Six reactions', '🤍 😂 🔥 🤲 😮 ⭐, just between you two.'],
+  ['chat', 'Comments', 'A little thread under every post. “We\u2019re making this Friday.”'],
+  ['pin', 'Pin what matters', 'Keep the trip plan or the recipe at the top.'],
+];
+const sources = ['YouTube', 'Instagram', 'TikTok', 'Article', 'Note', 'Photo', 'Video'];
+const couples = [
+  { a: cast.yusuf, b: cast.maryam, bg: 'night', names: 'Yusuf & Maryam', where: 'Toronto ↔ Dhaka', story: 'Married eight months, apart while her visa is processed. They pray across a ten-hour gap and trade a moment before every sleep.', uses: ['Moments', 'Prayer log', 'Letters'] },
+  { a: cast.omar, b: cast.aisha, bg: 'park', names: 'Omar & Aisha', where: 'London', story: 'Newlyweds with two jobs and one tiny kitchen. The Wall is their recipe box, the week plan settles who cooks.', uses: ['Wall', 'Week plan', 'Groceries'] },
+  { a: cast.bilal, b: cast.zainab, bg: 'dawn', names: 'Bilal & Zainab', where: 'Kuala Lumpur', story: 'Six years and two kids in. Ten quiet minutes after Isha: a tasbih together and tonight\u2019s question.', uses: ['Tasbih', 'Daily question', 'Love map'] },
+];
+
+---
+<html lang="en" data-theme="midnight">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Lovinity · Together in every prayer</title>
+  <meta name="description" content="Lovinity is a private, end-to-end encrypted app for Muslim couples: a shared prayer log, chat, letters, moments and dhikr, built for two." />
+  <meta name="theme-color" content="#0A0A0A" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap" />
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <nav class="nav" aria-label="Main">
+    <a class="logo" href="#top"><img src="/brand/lovinity-mark.svg" alt="" width="34" height="24" />Lovinity</a>
+    <div class="links">
+      <a href="#day">A day together</a>
+      <a href="#moments">Moments</a>
+      <a href="#chat">Chat</a>
+      <a href="#wall">Wall</a>
+      <a href="#features">Features</a>
+      <a href="/tour">Tour</a>
+    </div>
+    <a class="btn primary" href="#join">Join the waitlist</a>
+  </nav>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero" aria-label="Introduction">
+      <div class="hero-stick">
+        <div class="aurora" aria-hidden="true"></div>
+        <canvas id="orbit" aria-hidden="true"></canvas>
+        <div class="hero-fallback" aria-hidden="true"><img src="/brand/lovinity-mark.svg" alt="" /></div>
+        <div class="hero-tags" aria-hidden="true">
+          <div class="htag" style="left:12%;top:24%"><i></i>You prayed Fajr · 05:14</div>
+          <div class="htag p" style="right:11%;top:30%"><i></i>Maryam prayed Fajr · 15:14 her time</div>
+          <div class="htag" style="left:16%;bottom:24%"><i></i>Together streak · 21 days</div>
+          <div class="htag p" style="right:15%;bottom:20%"><i></i>New letter, sealed 🔒</div>
+        </div>
+        <div class="hero-copy">
+          <div class="eyebrow" style="justify-content:center">For Muslim couples · Private by design</div>
+          <h1 class="disp" style="margin-top:18px">Together in <span class="grad">every prayer.</span></h1>
+          <p>One quiet, encrypted space for the two of you. Pray, talk, remember and grow, even when you're oceans and time zones apart.</p>
+          <div class="hero-cta">
+            <a class="btn primary" href="#join">Join the waitlist <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+            <a class="btn" href="#day">See a day together</a>
+          </div>
+        </div>
+        <div class="scroll-cue" aria-hidden="true">Scroll<span></span></div>
+      </div>
+    </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">{[...marquee, ...marquee].map((m) => <span>{m}</span>)}</div>
+    </div>
+
+
+    <!-- COUPLES -->
+    <section class="couples" aria-label="Couples Lovinity is made for">
+      <div class="wrap">
+        <div class="shead reveal">
+          <span class="eyebrow">Made for couples like these</span>
+          <h2 class="disp">Every marriage <span class="grad">has its own rhythm.</span></h2>
+          <p class="muted" style="font-size:14px">Illustrative couples, drawn to show how Lovinity fits different lives.</p>
+        </div>
+        <div class="couple-grid">
+          {couples.map((c) => (
+            <article class="couple reveal">
+              <div class="couple-art" set:html={couple(c.a, c.b, c.bg)}></div>
+              <div class="couple-body">
+                <div class="couple-head"><b>{c.names}</b><span>{c.where}</span></div>
+                <p>{c.story}</p>
+                <div class="couple-uses">{c.uses.map((u) => <span class="chip">{u}</span>)}</div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- STORY -->
+    <section class="story" id="day" aria-label="A day together">
+      <div class="story-stick">
+        <div class="story-text">
+          {chapters.map((c, i) => (
+            <article class:list={['chap', { on: i === 0 }]} data-prayer={c.prayer}>
+              <div class="time"><span>{c.prayer} · {c.time}</span><span class="ar" lang="ar">{c.ar}</span></div>
+              <h3 class="disp">{c.title}</h3>
+              <p>{c.body}</p>
+              <ul>{c.chips.map((x) => <li>{x}</li>)}</ul>
+            </article>
+          ))}
+        </div>
+
+        <div class="stage" aria-hidden="true">
+          <div class="halo"></div>
+          <div class="orbit-ring"></div>
+          <div class="phone">
+            <div class="phone-side"></div>
+            <div class="phone-body"></div>
+            <div class="phone-screen">
+              {/* The app's real screens (public/app), one per prayer chapter. No pointer events,
+                  so wheel and touch over the phone keep scrolling the page. */}
+              {['Main', 'Chat', 'Moments', 'Prayer', 'Tasbih'].map((sc, i) => (
+                <iframe class:list={['live-scr', { on: i === 0 }]} src={`/app/${sc}.dc.html`} title={`${sc} screen`} tabindex="-1" loading={i === 0 ? 'eager' : 'lazy'}></iframe>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div class="rail" aria-hidden="true">{chapters.map(() => <b><i></i></b>)}<small>Fajr</small></div>
+      </div>
+    </section>
+
+    <!-- MOMENTS -->
+    <section class="moments" id="moments">
+      <div class="wrap mo-grid">
+        <div>
+          <div class="shead reveal">
+            <span class="eyebrow">Moments</span>
+            <h2 class="disp">Not a highlight reel. <span class="grad">Just right now.</span></h2>
+            <p>Once a day, or whenever life happens, show each other what you're looking at. No gallery, no filters, no retakes for an audience.</p>
+          </div>
+          <ol class="mo-steps reveal" role="tablist" aria-label="How Moments works">
+            <li><button type="button" role="tab" aria-selected="true" data-step="0"><em>01</em><span><b>Capture</b>Tap for a photo, hold for up to 3 seconds of video. Live camera only.</span><i></i></button></li>
+            <li><button type="button" role="tab" aria-selected="false" data-step="1"><em>02</em><span><b>Reveal</b>Their moment stays veiled until you share yours. Then reply with one back.</span><i></i></button></li>
+            <li><button type="button" role="tab" aria-selected="false" data-step="2"><em>03</em><span><b>Relive</b>At 4am the day closes into a split-screen vlog, them on top, you below, saved to your Photos.</span><i></i></button></li>
+          </ol>
+        </div>
+
+        <div class="mo-stage reveal" aria-live="polite">
+          <div class="mo-device">
+            <!-- 01 capture -->
+            <div class="mo-view on" data-view="0">
+              <div class="viewfinder" style={sceneStyle(scenes[2].you)}>
+                <Fragment set:html={scenes[2].you.svg} />
+                <div class="vf-grid" aria-hidden="true"></div>
+                <div class="vf-top"><span class="rec"><i></i><span>0:0<b class="rec-n">0</b></span></span><span>Toronto · 17:42</span></div>
+                <div class="vf-cap">{scenes[2].you.l}</div>
+                <div class="shutter" aria-hidden="true"><svg viewBox="0 0 80 80"><circle class="sh-bg" cx="40" cy="40" r="36" /><circle class="sh-fg" cx="40" cy="40" r="36" /></svg><span></span></div>
+                <div class="vf-hint">Hold to record · 3s</div>
+              </div>
+            </div>
+            <!-- 02 reveal -->
+            <div class="mo-view" data-view="1">
+              <div class="reveal-pair">
+                <div class="shot yours" style={sceneStyle(scenes[2].you)}><Fragment set:html={scenes[2].you.svg} /><small>You · 17:42<br /><b>{scenes[2].you.l}</b></small></div>
+                <div class="shot theirs veiled" style={sceneStyle(scenes[2].them)}><Fragment set:html={scenes[2].them.svg} /><small>Maryam · 03:42<br /><b>{scenes[2].them.l}</b></small><b class="veil">🔒<br />Share yours to see</b></div>
+              </div>
+              <div class="reply"><span class="av p">M</span><span>“Can’t sleep. Thinking of you 🤍”</span><span class="rbtn">↩ Reply with a moment</span></div>
+            </div>
+            <!-- 03 relive -->
+            <div class="mo-view" data-view="2">
+              <div class="vlog">
+                <div class="vlog-bars">{scenes.map(() => <span><i></i></span>)}</div>
+                {scenes.map((s, i) => (
+                  <div class:list={['vlog-slot', { on: i === 0 }]}>
+                    <div class="half" style={sceneStyle(s.them)}><Fragment set:html={s.them.svg} /><small>Maryam · {s.them.l}</small></div>
+                    <div class="half" style={sceneStyle(s.you)}><Fragment set:html={s.you.svg} /><small>You · {s.you.l}</small></div>
+                    <div class="vlog-time">{s.t}</div>
+                  </div>
+                ))}
+                <div class="vlog-save">↓ Saved to Photos</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- CHAT (live app screen) -->
+    <section class="live" id="chat">
+      <div class="wrap live-grid">
+        <div class="live-stage reveal"><AppScreen screen="Chat" title="Chat" /><span class="try">Live screen · tap around</span></div>
+        <div>
+          <div class="shead reveal">
+            <span class="eyebrow">Chat</span>
+            <h2 class="disp">Talk like no one is listening. <span class="grad">No one is.</span></h2>
+          </div>
+          <div class="points reveal">{chatPoints.map(([k, t, d]) => <div class="point"><span class="glyph"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" set:html={ico[k]} /></span><span><b>{t}</b><small>{d}</small></span></div>)}</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WALL (live app screen) -->
+    <section class="live" id="wall">
+      <div class="wrap live-grid flip">
+        <div>
+          <div class="shead reveal">
+            <span class="eyebrow">Our Wall</span>
+            <h2 class="disp">Your own feed. <span class="grad">Just the two of you.</span></h2>
+            <p>Everything you'd send each other from other apps, kept in one private place to react to, talk about and find again.</p>
+          </div>
+          <div class="sources reveal" aria-label="Things you can add">{sources.map((x) => <span class="chip">{x}</span>)}</div>
+          <div class="points reveal">{wallPoints.map(([k, t, d]) => <div class="point"><span class="glyph"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" set:html={ico[k]} /></span><span><b>{t}</b><small>{d}</small></span></div>)}</div>
+        </div>
+        <div class="live-stage reveal"><AppScreen screen="Wall" title="Our Wall" /><span class="try">Live screen · scroll, react, pin</span></div>
+      </div>
+    </section>
+
+    <!-- DISTANCE -->
+    <section class="distance" id="distance">
+      <div class="wrap">
+        <div class="shead reveal">
+          <span class="eyebrow">Long distance, done right</span>
+          <h2 class="disp">Two time zones. <span class="grad">One streak.</span></h2>
+          <p>Lovinity keys every prayer to the local day of the spouse who prayed it, so a 3am Fajr in Toronto and a 3pm Asr in Dhaka both count where they belong.</p>
+        </div>
+        <div class="clocks reveal">
+          <div class="clock" id="c-you"><div class="city"><b></b><span>You</span></div><div class="t"><span>--:--</span></div><div class="nxt"><i></i><span class="day"></span></div></div>
+          <div class="bridge" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><linearGradient id="bridgeGrad"><stop offset="0" stop-color="var(--accent)" /><stop offset="1" stop-color="var(--partner)" /></linearGradient></defs><path d="M4 60 C 30 10, 90 10, 116 60" /><path d="M4 60 C 30 110, 90 110, 116 60" /></svg></div>
+          <div class="clock p" id="c-them"><div class="city"><b></b><span>Your spouse</span></div><div class="t"><span>--:--</span><small></small></div><div class="nxt"><i></i><span class="day"></span></div></div>
+        </div>
+        <div class="tzpick reveal" role="group" aria-label="Your spouse's city">
+          {tz.map(([z, n], i) => <button type="button" data-tz={z} aria-pressed={i === 0 ? 'true' : 'false'}>{n}</button>)}
+        </div>
+        <div class="fact reveal">
+          <div><b>Per-spouse days</b>Each prayer counts on the local day of the spouse who prayed it.</div>
+          <div><b>1-hour window</b>"Prayed together" means within an hour of each other, wherever you are.</div>
+          <div><b>Honest streaks</b>The together streak is the shorter of your two streaks. No gaming it.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="features" id="features">
+      <div class="wrap">
+        <div class="shead reveal">
+          <span class="eyebrow">Everything for two</span>
+          <h2 class="disp">Small rituals, <span class="grad">built to last.</span></h2>
+        </div>
+        <div class="bento">
+          <div class="tile t-tasbih reveal">
+            <span class="tag">Try it · Tasbih</span>
+            <h4>Count dhikr together.</h4>
+            <p>Tap the bead. In the app, your counts add up with your spouse's in real time.</p>
+            <div class="bead-wrap">
+              <svg class="bead-ring" viewBox="0 0 300 300" aria-hidden="true"><defs><linearGradient id="ringGrad"><stop offset="0" stop-color="var(--accent)" /><stop offset="1" stop-color="var(--partner)" /></linearGradient></defs><circle class="bg" cx="150" cy="150" r="140" /><circle class="fg" cx="150" cy="150" r="140" /></svg>
+              <button class="bead" type="button" aria-label="SubhanAllah, count 0 of 33"><span><span class="n">0</span><small>of 33</small></span></button>
+            </div>
+            <div class="dhikr"><div class="ar" lang="ar">سُبْحَانَ ٱللَّٰهِ</div><div class="en muted">SubhanAllah</div></div>
+          </div>
+
+          <div class="tile t-e2e reveal">
+            <span class="tag">End-to-end encrypted</span>
+            <h4>Signal-grade privacy, by default.</h4>
+            <p>Messages, letters and moments are sealed on your phone. Our servers only ever store noise.</p>
+            <div class="cipher" aria-live="polite">I made du’a for you at Fajr. Call me after work? ❤</div>
+            <div class="lockrow"><button class="sw" type="button" aria-pressed="false" aria-label="Show what the server sees"></button><span>What your spouse sees</span></div>
+          </div>
+
+          <div class="tile t-qibla reveal" style="text-align:center">
+            <span class="tag">Qibla</span>
+            <h4>Always facing home.</h4>
+            <div class="compass"><div class="needle"></div></div>
+            <button class="btn" type="button" style="margin-top:18px;height:40px;font-size:13px">Find my Qibla</button>
+          </div>
+
+          <div class="tile t-letter reveal">
+            <span class="tag">Letters</span>
+            <h4>Write now. Open later.</h4>
+            <div class="envelope" aria-hidden="true"><div class="flap"></div><div class="seal">L</div></div>
+            <p style="margin-top:14px">Opens in <b style="color:var(--text)">3d 04h</b>, on your anniversary.</p>
+          </div>
+
+          <div class="tile t-face reveal" style="text-align:center">
+            <span class="tag">Face ID</span>
+            <h4>Locked to your face.</h4>
+            <div class="faceid" aria-hidden="true"><svg viewBox="0 0 96 96"><path d="M8 28V16a8 8 0 0 1 8-8h12M68 8h12a8 8 0 0 1 8 8v12M88 68v12a8 8 0 0 1-8 8H68M28 88H16a8 8 0 0 1-8-8V68M34 36v6M62 36v6M48 38v16h-5M36 66c7 6 17 6 24 0" /></svg><div class="scan"></div></div>
+          </div>
+
+          <div class="tile t-widget reveal">
+            <span class="tag">Widgets</span>
+            <h4>On your home screen.</h4>
+            <div class="widget"><div style="font-size:10px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase">Maghrib · 19:03</div><div><div style="font:500 30px 'Space Grotesk';letter-spacing:-.04em">2h 14m</div><div style="display:flex;gap:4px;margin-top:8px"><span style="flex:1;height:6px;border-radius:9px;background:var(--accent)"></span><span style="flex:1;height:6px;border-radius:9px;background:var(--partner)"></span><span style="flex:1;height:6px;border-radius:9px;background:var(--line)"></span></div></div></div>
+          </div>
+
+          <div class="tile t-cycle reveal">
+            <span class="tag">Cycle, shared kindly</span>
+            <h4>Care, with consent.</h4>
+            <p>She chooses what to share. He gets gentle reminders to show up.</p>
+            <div class="cyc" aria-hidden="true">{Array.from({ length: 14 }, (_, i) => <span class:list={[{ on: i > 3 && i < 9 }]} style={`height:${30 + Math.sin(i / 2) * 20 + 20}px`}></span>)}</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EVERYTHING INSIDE: mirrors the app's Home (segmented control + glyph tiles) -->
+    <section class="inside" id="everything">
+      <div class="wrap inside-grid">
+        <div class="shead reveal">
+          <span class="eyebrow">Everything inside</span>
+          <h2 class="disp">One app. <span class="grad">Your whole life together.</span></h2>
+          <p>27 features, laid out exactly as they are on your home screen in Lovinity. Switch between Deen, Us and Home.</p>
+          <div class="priv">{privacy.map(([k, l]) => <span class="chip"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" set:html={ico[k]} />{l}</span>)}</div>
+        </div>
+        <div class="inside-app reveal">
+          <div class="segbar" role="tablist" aria-label="Feature groups">
+            <span class="thumb" aria-hidden="true"></span>
+            {featureGroups.map((g, i) => <button class="seg" type="button" role="tab" id={`tab-${g.id}`} aria-controls={`panel-${g.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{g.label}</button>)}
+          </div>
+          {featureGroups.map((g, i) => (
+            <div class="app-tiles" role="tabpanel" id={`panel-${g.id}`} aria-labelledby={`tab-${g.id}`} hidden={i !== 0}>
+              {g.items.map(([n, d, k]) => (
+                <div class="app-tile">
+                  <span class="glyph"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" set:html={ico[k]} /></span>
+                  <span><b>{n}</b><small>{d}</small></span>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- THEMES -->
+    <section class="themes" id="themes">
+      <div class="wrap">
+        <div class="shead reveal">
+          <span class="eyebrow">Seven themes</span>
+          <h2 class="disp">Make it feel like <span class="grad">yours.</span></h2>
+          <p>Pick a theme and watch this whole page change with it, just like the app does.</p>
+        </div>
+        <div class="swatches reveal" role="group" aria-label="Choose a theme">
+          {themes.map((t, i) => <button class="sw-btn" type="button" data-theme={t.id} data-label={t.label} aria-pressed={i === 0 ? 'true' : 'false'} style={`--c1:${t.c1};--c2:${t.c2};--c3:${t.c3}`}><i></i>{t.label}</button>)}
+        </div>
+        <div class="theme-big disp grad" aria-hidden="true">Midnight</div>
+      </div>
+    </section>
+
+    <!-- PROMISE -->
+    <section class="promise" aria-label="Our promise">
+      <div class="wrap"><p>{promise.map((w) => <><span class="w">{w}</span>{' '}</>)}</p></div>
+    </section>
+
+    <!-- WAITLIST -->
+    <section class="join" id="join">
+      <div class="wrap">
+        <div class="join-card reveal">
+          <img src="/brand/lovinity-mark.svg" alt="" width="120" height="86" />
+          <h2 class="disp">Begin <span class="grad">together.</span></h2>
+          <p>Lovinity is coming to iPhone and Android. Leave your email and we'll write once, when it's ready.</p>
+          <form class="form" novalidate>
+            <label class="sr-only" for="email">Email address</label>
+            <input id="email" type="email" name="email" placeholder="you@example.com" autocomplete="email" required />
+            <button class="btn primary" type="submit">Join the waitlist</button>
+          </form>
+          <div class="form-msg" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <a href="#top" style="display:flex;align-items:center;gap:10px;font:600 17px 'Space Grotesk'"><img src="/brand/lovinity-mark.svg" alt="" width="28" height="20" />Lovinity</a>
+      <span>© <span id="year"></span> Lovinity · Built for two, with care.</span>
+    </div>
+  </footer>
+
+  <script>
+    import '../scripts/main.ts';
+  </script>
+</body>
+</html>
