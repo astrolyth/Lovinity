@@ -233,7 +233,22 @@ body{-webkit-font-smoothing:antialiased;font-optical-sizing:auto}
     <sc-if value="{{isTheme}}" hint-placeholder-val="{{ false }}">
       <div class="tprev" aria-hidden="true">
         <div class="tph"><span class="a1">Y</span><span class="a2">M</span><b>You and Maryam</b><i>12 Jumada II</i></div>
-        <div class="thero"><svg width="44" height="30" viewBox="0 0 140 88" aria-hidden="true"><circle cx="50" cy="44" r="34" fill="none" stroke-width="7" style="stroke: var(--accent)"></circle><circle cx="90" cy="44" r="34" fill="none" stroke-width="7" style="stroke: var(--partner)"></circle></svg><span><small>Next prayer</small><strong>Maghrib</strong></span><em>1:42:08</em></div>
+        <div class="thero"><svg width="44" height="36" viewBox="0 -28 140 116" aria-hidden="true"><circle cx="50" cy="44" r="34" fill="none" stroke-width="7" style="stroke: var(--accent)"></circle><circle cx="90" cy="44" r="34" fill="none" stroke-width="6" style="stroke: var(--partner)"></circle><g class="gem still" transform="translate(90 10) scale(1.7)">
+          <defs>
+            <radialGradient id="gemGlow"><stop offset="0" stop-color="#fff" stop-opacity=".28"></stop><stop offset="1" stop-color="#fff" stop-opacity="0"></stop></radialGradient>
+            <linearGradient id="gemPav" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"></stop><stop offset=".5" stop-color="#DCEBFF"></stop><stop offset="1" stop-color="#9DB4D3"></stop></linearGradient>
+            <linearGradient id="gemCrown" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"></stop><stop offset="1" stop-color="#DCEBFF"></stop></linearGradient>
+          </defs>
+          <circle cx="0" cy="-14.5" r="18" fill="url(#gemGlow)"></circle>
+          <g fill="none" stroke-linecap="round" style="stroke: var(--partner-lo)"><path d="M-6 -5H6" stroke-width="1.6"></path><path d="M-2.1 0L-3.5 -16M2.1 0L3.5 -16" stroke-width="1.1"></path></g>
+          <path d="M-12 -14.5H12L0 -3Z" fill="url(#gemPav)"></path>
+          <path d="M-12 -14.5L-6.8 -21H6.8L12 -14.5Z" fill="url(#gemCrown)"></path>
+          <path d="M-6 -14.5L0 -3M0 -14.5L0 -3M6 -14.5L0 -3M-6.8 -21L-6 -14.5M6.8 -21L6 -14.5M0 -21L-6 -14.5M0 -21L6 -14.5" fill="none" stroke="#9DB4D3" stroke-width=".6"></path>
+          <path d="M-12 -14.5H12" fill="none" stroke="#9DB4D3" stroke-width=".8"></path>
+          <path d="M-12 -14.5L-6.8 -21H6.8L12 -14.5L0 -3Z" fill="none" stroke-width=".7" stroke-opacity=".55" style="stroke: var(--partner-lo)"></path>
+          <g fill="none" stroke-width="1.7" stroke-linecap="round" style="stroke: var(--partner)"><path d="M-3 0L-11.8 -13Q-12.4 -16 -10.5 -16.5"></path><path d="M3 0L11.8 -13Q12.4 -16 10.5 -16.5"></path></g>
+          <circle cx="-10.5" cy="-16.5" r="1.4" style="fill: var(--partner-hi)"></circle><circle cx="10.5" cy="-16.5" r="1.4" style="fill: var(--partner-hi)"></circle>
+        </g></svg><span><small>Next prayer</small><strong>Maghrib</strong></span><em>1:42:08</em></div>
       </div>
       <div class="tlab">Dark</div>
       <div class="tgrid" role="radiogroup" aria-label="Dark themes"><sc-for list="{{themesDark}}" as="t" hint-placeholder-count="5"><button class="tt" type="button" role="radio" aria-checked="{{t.on}}" onClick="{{t.pick}}"><span class="tsw" style="background: {{t.bg}}; border-color: {{t.ln}}"><svg viewBox="0 0 30 20" aria-hidden="true"><circle cx="11" cy="10" r="7" fill="none" stroke-width="2.2" style="stroke: {{t.ac}}"></circle><circle cx="19" cy="10" r="7" fill="none" stroke-width="2.2" style="stroke: {{t.pa}}"></circle></svg><sc-if value="{{t.isOn}}" hint-placeholder-val="{{ false }}"><span class="tck"><svg class="ico" viewBox="0 0 24 24" style="width: 11px; height: 11px; stroke-width: 3.4" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></sc-if></span><span><b>{{t.label}}</b><small>{{t.mood}}</small></span></button></sc-for></div>

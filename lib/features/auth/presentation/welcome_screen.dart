@@ -7,7 +7,6 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/theme.dart';
-import '../../../core/theme/typography.dart';
 import '../../../core/widgets/lov_kit.dart';
 
 /// First screen for a signed-out visitor: the emblem, what Lovinity is for,
@@ -269,7 +268,7 @@ class _SkyState extends State<_Sky> with SingleTickerProviderStateMixin {
 
 /// Two rings drawn in — his (gold, a plain heavier band) and hers (rose, a
 /// finer band carrying a solitaire diamond, as on the landing page) — with a
-/// crescent where they overlap and two orbiting initials.
+/// crescent where they overlap and a point of light orbiting each band.
 class LovEmblem extends StatefulWidget {
   const LovEmblem({super.key});
 
@@ -374,26 +373,28 @@ class _EmblemPainter extends CustomPainter {
       Path.combine(PathOperation.difference, moon, bite),
       Paint()..color = p.bg.withValues(alpha: .85 * draw),
     );
-    void orb(Offset center, double angle, Color fill, Color ink, String t) {
-      final pos = center + Offset(math.sin(angle) * r, -math.cos(angle) * r);
-      canvas.drawCircle(pos, 9, Paint()..color = fill.withValues(alpha: draw));
-      final tp = TextPainter(
-        text: TextSpan(
-          text: t,
-          style: TextStyle(
-            fontFamily: LovTypography.display,
-            fontSize: 10,
-            fontWeight: FontWeight.w600,
-            color: ink.withValues(alpha: draw),
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      tp.paint(canvas, pos - Offset(tp.width / 2, tp.height / 2));
+    // A point of light riding each band, with a tail fading out behind it.
+    // [dir] is the travel direction: +1 clockwise (his), -1 anticlockwise (hers).
+    void light(Offset center, double angle, double dir, Color glow, Color core) {
+      Offset at(double a) => center + Offset(math.sin(a) * r, -math.cos(a) * r);
+      const steps = 8, tail = .7; // tail length in radians (~40°)
+      for (var i = 0; i < steps; i++) {
+        canvas.drawLine(
+          at(angle - dir * tail * (i + 1) / steps),
+          at(angle - dir * tail * i / steps),
+          Paint()
+            ..color = core.withValues(alpha: draw * (1 - i / steps) * .8)
+            ..strokeWidth = 3
+            ..strokeCap = StrokeCap.round,
+        );
+      }
+      final head = at(angle);
+      canvas.drawCircle(head, 7, Paint()..color = glow.withValues(alpha: .25 * draw));
+      canvas.drawCircle(head, 3, Paint()..color = core.withValues(alpha: draw));
     }
 
-    orb(a, orbit * 2 * math.pi, p.accent, p.onAccent, '');
-    orb(b, math.pi - orbit * 2 * math.pi, p.partner, p.onPartner, '');
+    light(a, orbit * 2 * math.pi, 1, p.accent, p.accentInk);
+    light(b, math.pi - orbit * 2 * math.pi, -1, p.partner, p.partnerHi);
     // Her band is drawn from the top, so the stone sets as the ring begins.
     _solitaire(canvas, b - const Offset(0, r), (draw * 3).clamp(0, 1));
   }

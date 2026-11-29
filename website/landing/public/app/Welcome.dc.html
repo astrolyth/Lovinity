@@ -62,6 +62,11 @@ a{color:var(--accent);text-decoration:none}a:hover{color:var(--accent-ink)}
 .orbA{transform-origin:95px 80px;animation:spin 16s linear infinite}
 .orbB{transform-origin:145px 80px;animation:spin 16s linear infinite reverse}
 @keyframes spin{to{transform:rotate(360deg)}}
+/* hers carries a solitaire: it sets as her ring draws on, and a glint crosses the table */
+.gem{animation:lensIn .9s var(--spring) .5s backwards}
+.glint{transform-box:fill-box;transform-origin:center;opacity:0;animation:glint 4s ease-in-out 2s infinite}
+@keyframes glint{0%,70%,100%{opacity:0;transform:scale(.2)}82%{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.gem,.glint{animation:none}}
 /* title: letters blur in one by one */
 .title{display:flex;justify-content:center}
 .title span{display:inline-block;color:var(--text);text-shadow:0 0 30px rgb(var(--accent-rgb) / .35);animation:letter .9s var(--spring) backwards}
@@ -188,7 +193,7 @@ body{-webkit-font-smoothing:antialiased;font-optical-sizing:auto}
     </div>
 
     <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 24px">
-      <svg class="emblem" width="240" height="160" viewBox="0 0 240 160" aria-hidden="true">
+      <svg class="emblem" width="240" height="168" viewBox="0 -8 240 168" aria-hidden="true">
         <defs>
           <clipPath id="clipA"><circle cx="95" cy="80" r="56"></circle></clipPath>
           <radialGradient id="lensG" cx="50%" cy="45%" r="60%"><stop offset="0" stop-opacity=".9" style="stop-color: var(--accent-ink)"></stop><stop offset=".55" stop-opacity=".45" style="stop-color: var(--accent)"></stop><stop offset="1" stop-opacity=".25" style="stop-color: var(--partner)"></stop></radialGradient>
@@ -196,11 +201,38 @@ body{-webkit-font-smoothing:antialiased;font-optical-sizing:auto}
           <linearGradient id="gB" x1="1" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color: var(--partner-hi)"></stop><stop offset="1" style="stop-color: var(--partner)"></stop></linearGradient>
         </defs>
         <circle class="lens" cx="145" cy="80" r="56" fill="url(#lensG)" clip-path="url(#clipA)"></circle>
-        <circle class="ringA" cx="95" cy="80" r="56" fill="none" stroke="url(#gA)" stroke-width="2.5"></circle>
-        <circle class="ringB" cx="145" cy="80" r="56" fill="none" stroke="url(#gB)" stroke-width="2.5"></circle>
+        <circle class="ringA" cx="95" cy="80" r="56" fill="none" stroke="url(#gA)" stroke-width="3"></circle>
+        <circle class="ringB" cx="145" cy="80" r="56" fill="none" stroke="url(#gB)" stroke-width="2"></circle>
+        <g class="gem" transform="translate(145 24) scale(1)">
+          <defs>
+            <radialGradient id="gemGlow"><stop offset="0" stop-color="#fff" stop-opacity=".28"></stop><stop offset="1" stop-color="#fff" stop-opacity="0"></stop></radialGradient>
+            <linearGradient id="gemPav" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"></stop><stop offset=".5" stop-color="#DCEBFF"></stop><stop offset="1" stop-color="#9DB4D3"></stop></linearGradient>
+            <linearGradient id="gemCrown" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"></stop><stop offset="1" stop-color="#DCEBFF"></stop></linearGradient>
+          </defs>
+          <circle cx="0" cy="-14.5" r="18" fill="url(#gemGlow)"></circle>
+          <g fill="none" stroke-linecap="round" style="stroke: var(--partner-lo)"><path d="M-6 -5H6" stroke-width="1.6"></path><path d="M-2.1 0L-3.5 -16M2.1 0L3.5 -16" stroke-width="1.1"></path></g>
+          <path d="M-12 -14.5H12L0 -3Z" fill="url(#gemPav)"></path>
+          <path d="M-12 -14.5L-6.8 -21H6.8L12 -14.5Z" fill="url(#gemCrown)"></path>
+          <path d="M-6 -14.5L0 -3M0 -14.5L0 -3M6 -14.5L0 -3M-6.8 -21L-6 -14.5M6.8 -21L6 -14.5M0 -21L-6 -14.5M0 -21L6 -14.5" fill="none" stroke="#9DB4D3" stroke-width=".6"></path>
+          <path d="M-12 -14.5H12" fill="none" stroke="#9DB4D3" stroke-width=".8"></path>
+          <path d="M-12 -14.5L-6.8 -21H6.8L12 -14.5L0 -3Z" fill="none" stroke-width=".7" stroke-opacity=".55" style="stroke: var(--partner-lo)"></path>
+          <g fill="none" stroke-width="1.7" stroke-linecap="round" style="stroke: var(--partner)"><path d="M-3 0L-11.8 -13Q-12.4 -16 -10.5 -16.5"></path><path d="M3 0L11.8 -13Q12.4 -16 10.5 -16.5"></path></g>
+          <circle cx="-10.5" cy="-16.5" r="1.4" style="fill: var(--partner-hi)"></circle><circle cx="10.5" cy="-16.5" r="1.4" style="fill: var(--partner-hi)"></circle>
+          <g class="glint" transform="translate(-3 -19.5)"><path d="M-7 0H7M0 -7V7" stroke="#fff" stroke-width="1.1" stroke-linecap="round"></path><circle r="1.6" fill="#fff"></circle></g>
+        </g>
         <path class="moon" d="M124 68a12 12 0 1 0 6 22 10 10 0 1 1-6-22Z" opacity=".85" style="fill: var(--bg)"></path>
-        <g class="orbA"><circle cx="95" cy="24" r="9" style="fill: var(--accent)"></circle><text x="95" y="28" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="10" font-weight="600" style="fill: var(--on-accent)">Y</text></g>
-        <g class="orbB"><circle cx="145" cy="136" r="9" style="fill: var(--partner)"></circle><text x="145" y="140" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="10" font-weight="600" style="fill: var(--on-partner)">M</text></g>
+        <g class="orbA">
+          <defs><linearGradient id="tailA" gradientUnits="userSpaceOnUse" x1="59" y1="37.1" x2="95" y2="24"><stop offset="0" stop-opacity="0" style="stop-color: var(--accent)"></stop><stop offset="1" style="stop-color: var(--accent-ink)"></stop></linearGradient></defs>
+          <path d="M59 37.1A56 56 0 0 1 95 24" fill="none" stroke="url(#tailA)" stroke-width="3" stroke-linecap="round"></path>
+          <circle cx="95" cy="24" r="7" opacity=".25" style="fill: var(--accent)"></circle>
+          <circle cx="95" cy="24" r="3" style="fill: var(--accent-ink)"></circle>
+        </g>
+        <g class="orbB">
+          <defs><linearGradient id="tailB" gradientUnits="userSpaceOnUse" x1="109" y1="122.9" x2="145" y2="136"><stop offset="0" stop-opacity="0" style="stop-color: var(--partner)"></stop><stop offset="1" style="stop-color: var(--partner-hi)"></stop></linearGradient></defs>
+          <path d="M109 122.9A56 56 0 0 0 145 136" fill="none" stroke="url(#tailB)" stroke-width="3" stroke-linecap="round"></path>
+          <circle cx="145" cy="136" r="7" opacity=".25" style="fill: var(--partner)"></circle>
+          <circle cx="145" cy="136" r="3" style="fill: var(--partner-hi)"></circle>
+        </g>
       </svg>
 
       <h1 class="disp title plain" style="margin: 22px 0 0; font-size: 52px; font-weight: 500; line-height: 1" aria-label="Lovinity">
