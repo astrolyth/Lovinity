@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Widget background. Rounded to match the launcher's own widget corners on
-  Android 12+, which clips to a system radius; a square background would show
-  hard corners poking out beyond the clip on some launchers.
+  Widget card. White on purpose: the provider tints it to the active app
+  theme's background (ImageView.setColorFilter), so one shape serves all seven
+  themes. Rounded to sit inside the launcher's own widget clip on Android 12+.
 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="#1F1B2E" />
-    <corners android:radius="20dp" />
+    <solid android:color="#FFFFFF" />
+    <corners android:radius="22dp" />
 </shape>

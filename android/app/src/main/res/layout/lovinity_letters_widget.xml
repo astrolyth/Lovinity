@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Letters widget: when your sealed letters open. Metadata only; letter content
+  is end-to-end encrypted and never leaves the app.
+
+  RemoteViews allows only a fixed set of views (no custom views or
+  ConstraintLayout), so cards are an ImageView shape behind the content. The
+  provider tints those shapes and every text to the active app theme. The XML
+  colours are the Midnight theme, so the widget picker preview looks right.
+  Data views hold no placeholder text: the provider fills them all.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/widget_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:src="@drawable/lovinity_widget_background"
+        android:scaleType="fitXY"
+        android:tint="#0A0A0A"
+        android:importantForAccessibility="no" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView android:id="@+id/widget_eyebrow" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="LETTERS" android:textSize="10sp" android:letterSpacing="0.09" android:fontFamily="sans-serif-medium" android:maxLines="1" android:textColor="#F2C14E" />
+
+        <TextView android:id="@+id/widget_empty" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textSize="14sp" android:textColor="#A79E8E" android:visibility="gone" />
+
+        <LinearLayout android:id="@+id/widget_content" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:layout_marginTop="6dp">
+            <TextView android:id="@+id/letters_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="13sp" android:maxLines="2" android:ellipsize="end" android:textColor="#F5F1E8" />
+            <TextView android:id="@+id/letters_big" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="24sp" android:maxLines="1" android:ellipsize="end" android:textColor="#E9A6A0" android:fontFamily="sans-serif-medium" android:layout_marginTop="4dp" />
+            <TextView android:id="@+id/letters_sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="11sp" android:maxLines="1" android:ellipsize="end" android:textColor="#A79E8E" android:layout_marginTop="2dp" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

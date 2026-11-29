@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="lovinity_widget_name">Lovinity</string>
-    <string name="lovinity_widget_description">Next prayer, both your check-ins, and today\'s verse.</string>
+    <string name="lovinity_widget_name">Lovinity · Prayer</string>
+    <string name="lovinity_widget_description">Next prayer and both your check-ins.</string>
+    <string name="lovinity_verse_widget_name">Lovinity · Verse</string>
+    <string name="lovinity_verse_widget_description">Today\'s verse, in Arabic and English.</string>
+    <string name="lovinity_moments_widget_name">Lovinity · Moments</string>
+    <string name="lovinity_moments_widget_description">Today\'s moments from both of you.</string>
+    <string name="lovinity_plans_widget_name">Lovinity · Plans</string>
+    <string name="lovinity_plans_widget_description">Upcoming events, today\'s meals and the shopping list.</string>
+    <string name="lovinity_letters_widget_name">Lovinity · Letters</string>
+    <string name="lovinity_letters_widget_description">When your sealed letters open.</string>
 </resources>

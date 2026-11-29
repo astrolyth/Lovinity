@@ -68,13 +68,13 @@
                 <data android:mimeType="text/plain"/>
             </intent-filter>
         </activity>
-        <!-- Home-screen widget: next prayer, both spouses' check-ins, verse.
+        <!-- Home-screen widgets, one per feature (LovinityWidgetProvider.kt).
 
              `exported="true"` is required, not optional: the launcher is a
              different process and must be able to deliver APPWIDGET_UPDATE
-             here. The receiver reads only the snapshot the app has already
-             written and performs no privileged action, so there is nothing for
-             another app to gain by broadcasting to it. -->
+             here. The receivers read only the snapshot the app has already
+             written and perform no privileged action, so there is nothing for
+             another app to gain by broadcasting to them. -->
         <receiver
             android:name=".LovinityWidgetProvider"
             android:label="@string/lovinity_widget_name"
@@ -85,6 +85,50 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/lovinity_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".LovinityVerseWidget"
+            android:label="@string/lovinity_verse_widget_name"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/lovinity_verse_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".LovinityMomentsWidget"
+            android:label="@string/lovinity_moments_widget_name"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/lovinity_moments_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".LovinityPlansWidget"
+            android:label="@string/lovinity_plans_widget_name"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/lovinity_plans_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".LovinityLettersWidget"
+            android:label="@string/lovinity_letters_widget_name"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/lovinity_letters_widget_info" />
         </receiver>
 
         <!-- flutter_local_notifications: fire scheduled adhan reminders and

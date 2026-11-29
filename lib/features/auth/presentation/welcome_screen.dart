@@ -267,8 +267,9 @@ class _SkyState extends State<_Sky> with SingleTickerProviderStateMixin {
   }
 }
 
-/// Two rings drawn in — you (gold) and your spouse (rose) — with a crescent
-/// where they overlap and two orbiting initials.
+/// Two rings drawn in — his (gold, a plain heavier band) and hers (rose, a
+/// finer band carrying a solitaire diamond, as on the landing page) — with a
+/// crescent where they overlap and two orbiting initials.
 class LovEmblem extends StatefulWidget {
   const LovEmblem({super.key});
 
@@ -327,7 +328,8 @@ class _EmblemPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const a = Offset(95, 80), b = Offset(145, 80);
+    // Centres sit low enough to leave headroom for the solitaire.
+    const a = Offset(95, 88), b = Offset(145, 88);
     const r = 56.0;
     // The overlap, lit like a lens.
     canvas.save();
@@ -346,7 +348,7 @@ class _EmblemPainter extends CustomPainter {
         ).createShader(Rect.fromCircle(center: b, radius: r)),
     );
     canvas.restore();
-    void ring(Offset c, Color from, Color to, double t) {
+    void ring(Offset c, Color from, Color to, double t, double width) {
       final rect = Rect.fromCircle(center: c, radius: r);
       canvas.drawArc(
         rect,
@@ -355,19 +357,19 @@ class _EmblemPainter extends CustomPainter {
         false,
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 2.5
+          ..strokeWidth = width
           ..strokeCap = StrokeCap.round
           ..shader = LinearGradient(colors: [from, to]).createShader(rect),
       );
     }
 
-    ring(a, p.accentInk, p.accent, draw * 1.1);
-    ring(b, p.partnerHi, p.partner, draw * 1.1 - .1);
+    ring(a, p.accentInk, p.accent, draw * 1.1, 3);
+    ring(b, p.partnerHi, p.partner, draw * 1.1 - .1, 2);
     // Crescent in the lens.
     final moon = Path()
-      ..addOval(Rect.fromCircle(center: const Offset(124, 80), radius: 12));
+      ..addOval(Rect.fromCircle(center: const Offset(124, 88), radius: 12));
     final bite = Path()
-      ..addOval(Rect.fromCircle(center: const Offset(130, 76), radius: 10));
+      ..addOval(Rect.fromCircle(center: const Offset(130, 84), radius: 10));
     canvas.drawPath(
       Path.combine(PathOperation.difference, moon, bite),
       Paint()..color = p.bg.withValues(alpha: .85 * draw),
@@ -392,6 +394,167 @@ class _EmblemPainter extends CustomPainter {
 
     orb(a, orbit * 2 * math.pi, p.accent, p.onAccent, '');
     orb(b, math.pi - orbit * 2 * math.pi, p.partner, p.onPartner, '');
+    // Her band is drawn from the top, so the stone sets as the ring begins.
+    _solitaire(canvas, b - const Offset(0, r), (draw * 3).clamp(0, 1));
+  }
+
+  /// A round brilliant in side profile, held by four claw prongs, sitting on
+  /// the band at [seat]. Proportions follow a real stone (table ~57% of the
+  /// girdle, pavilion deeper than crown), stylised slightly taller to read at
+  /// this size. Colourless whatever the theme; only the metal is rose.
+  void _solitaire(Canvas canvas, Offset seat, double t) {
+    if (t <= 0) return;
+    const half = 12.0, table = 6.8; // girdle and table half-widths
+    final culet = seat + const Offset(0, -3);
+    final girdleY = seat.dy - 14.5, tableY = seat.dy - 21;
+    final gl = Offset(seat.dx - half, girdleY),
+        gr = Offset(seat.dx + half, girdleY);
+    final tl = Offset(seat.dx - table, tableY),
+        tr = Offset(seat.dx + table, tableY);
+    final metal = Paint()
+      ..color = p.partnerLo.withValues(alpha: t)
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 1.6;
+
+    // Soft light around the stone.
+    final glowAt = Offset(seat.dx, girdleY);
+    canvas.drawCircle(
+      glowAt,
+      18,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            Colors.white.withValues(alpha: .28 * t),
+            Colors.white.withValues(alpha: 0),
+          ],
+        ).createShader(Rect.fromCircle(center: glowAt, radius: 18)),
+    );
+
+    // Basket: a gallery rail under the stone, and the back prongs.
+    canvas.drawLine(
+      Offset(seat.dx - 6, seat.dy - 5),
+      Offset(seat.dx + 6, seat.dy - 5),
+      metal,
+    );
+    for (final x in [-3.5, 3.5]) {
+      canvas.drawLine(
+        seat + Offset(x * .6, 0),
+        Offset(seat.dx + x, girdleY - 1.5),
+        metal..strokeWidth = 1.1,
+      );
+    }
+
+    final ice = const Color(0xFFDCEBFF);
+    final shade = const Color(0xFF9DB4D3);
+    final pavilion = Path()
+      ..moveTo(gl.dx, gl.dy)
+      ..lineTo(gr.dx, gr.dy)
+      ..lineTo(culet.dx, culet.dy)
+      ..close();
+    canvas.drawPath(
+      pavilion,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Colors.white.withValues(alpha: t),
+            ice.withValues(alpha: t),
+            shade.withValues(alpha: t),
+          ],
+        ).createShader(pavilion.getBounds()),
+    );
+    final crown = Path()
+      ..moveTo(gl.dx, gl.dy)
+      ..lineTo(tl.dx, tl.dy)
+      ..lineTo(tr.dx, tr.dy)
+      ..lineTo(gr.dx, gr.dy)
+      ..close();
+    canvas.drawPath(
+      crown,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Colors.white.withValues(alpha: t),
+            ice.withValues(alpha: t),
+          ],
+        ).createShader(crown.getBounds()),
+    );
+
+    // Facets: pavilion mains to the culet, crown kites and stars to the table.
+    final facet = Paint()
+      ..color = shade.withValues(alpha: .9 * t)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = .6;
+    for (final x in [-half * .5, 0.0, half * .5]) {
+      canvas.drawLine(Offset(seat.dx + x, girdleY), culet, facet);
+    }
+    for (final (from, to) in [
+      (tl, Offset(seat.dx - half * .5, girdleY)),
+      (tr, Offset(seat.dx + half * .5, girdleY)),
+      (Offset(seat.dx, tableY), Offset(seat.dx - half * .5, girdleY)),
+      (Offset(seat.dx, tableY), Offset(seat.dx + half * .5, girdleY)),
+    ]) {
+      canvas.drawLine(from, to, facet);
+    }
+    canvas.drawLine(gl, gr, facet..strokeWidth = .8); // girdle
+    canvas.drawPath(
+      Path.combine(PathOperation.union, crown, pavilion),
+      Paint()
+        ..color = p.partnerLo.withValues(alpha: .55 * t)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = .7,
+    );
+
+    // Front claws: up from the band, over the girdle, ending in a bead.
+    for (final side in [-1.0, 1.0]) {
+      // Nearly straight, leaning out to meet the girdle, then hooking over.
+      final tip = Offset(seat.dx + side * (half - 1.5), girdleY - 2);
+      final claw = Path()
+        ..moveTo(seat.dx + side * 3, seat.dy)
+        ..lineTo(seat.dx + side * (half - .2), girdleY + 1.5)
+        ..quadraticBezierTo(
+          seat.dx + side * (half + .4),
+          girdleY - 1.5,
+          tip.dx,
+          tip.dy,
+        );
+      canvas.drawPath(
+        claw,
+        Paint()
+          ..color = p.partner.withValues(alpha: t)
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = 1.7,
+      );
+      canvas.drawCircle(
+        tip,
+        1.4,
+        Paint()..color = p.partnerHi.withValues(alpha: t),
+      );
+    }
+
+    // A glint crosses the table every few seconds while the rings orbit.
+    final glint = math
+        .pow(math.max(0.0, math.sin(orbit * 2 * math.pi * 4)), 12)
+        .toDouble();
+    if (glint > .01) {
+      final c = Offset(seat.dx - 3, tableY + 1.5);
+      final len = 7 * glint;
+      final star = Paint()
+        ..color = Colors.white.withValues(alpha: glint * t)
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = 1.1;
+      canvas.drawLine(c - Offset(len, 0), c + Offset(len, 0), star);
+      canvas.drawLine(c - Offset(0, len), c + Offset(0, len), star);
+      canvas.drawCircle(
+        c,
+        1.6 * glint,
+        Paint()..color = Colors.white.withValues(alpha: t),
+      );
+    }
   }
 
   @override

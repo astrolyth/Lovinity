@@ -4,6 +4,7 @@ import 'dart:developer' as developer;
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:home_widget/home_widget.dart';
 
 import 'core/notifications/notification_providers.dart';
 import 'core/notifications/push_service.dart';
@@ -13,6 +14,7 @@ import 'core/security/app_lock.dart';
 import 'core/theme/theme.dart';
 import 'core/theme/theme_provider.dart';
 import 'features/wall/domain/wall_share_routing.dart';
+import 'features/widget/domain/widget_providers.dart';
 
 /// Handles a push notification the OS delivers while the app is backgrounded
 /// or terminated. Content-free by design (see push_service.dart) -- the OS
@@ -67,6 +69,7 @@ class LovinityApp extends ConsumerStatefulWidget {
 class _LovinityAppState extends ConsumerState<LovinityApp> {
   StreamSubscription<NotificationTap>? _tapSub;
   StreamSubscription<SharedPayload>? _shareSub;
+  StreamSubscription<Uri?>? _widgetSub;
 
   @override
   void initState() {
@@ -76,6 +79,7 @@ class _LovinityAppState extends ConsumerState<LovinityApp> {
     // default state for this repo) must never crash boot.
     unawaited(_initPush());
     unawaited(_initShareIntake());
+    unawaited(_initWidgetTaps());
     // Lives as long as the app: clears a pending share on account change.
     ref.listenManual(pendingShareAccountGuardProvider, (_, _) {});
   }
@@ -165,8 +169,32 @@ class _LovinityAppState extends ConsumerState<LovinityApp> {
     }
   }
 
+  /// Home-screen widget taps open the feature they show.
+  Future<void> _initWidgetTaps() async {
+    try {
+      _widgetSub = HomeWidget.widgetClicked.listen(_routeWidgetTap);
+      final initial = await HomeWidget.initiallyLaunchedFromHomeWidget();
+      if (initial == null) return;
+      await WidgetsBinding.instance.endOfFrame; // router attached
+      _routeWidgetTap(initial);
+    } catch (e, st) {
+      developer.log(
+        'Widget tap setup failed',
+        name: 'LovinityApp',
+        error: e,
+        stackTrace: st,
+      );
+    }
+  }
+
+  void _routeWidgetTap(Uri? uri) {
+    final route = widgetTapRoute(uri);
+    if (route != null && mounted) ref.read(appRouterProvider).go(route);
+  }
+
   @override
   void dispose() {
+    unawaited(_widgetSub?.cancel());
     unawaited(_tapSub?.cancel());
     unawaited(_shareSub?.cancel());
     super.dispose();

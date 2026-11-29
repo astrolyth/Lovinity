@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0B3EC7BC85D61FA8A897F6F8 /* LovinityWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A97A4FEDD6B16C4225E06556 /* LovinityWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
 		161F552609B5C62B615DD8B3 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 00E1BC98ABB1FA135B2DAA5E /* PrivacyInfo.xcprivacy */; };
 		26B6C8B2E659EC2810BDB11E /* LovinityShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BF0352DF99A20BD08880559B /* LovinityShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -14,6 +15,7 @@
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
 		45D94E75F6CA7EEE89A20BB7 /* Pods_Runner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DFD00FE96DA3686F57064E12 /* Pods_Runner.framework */; };
 		4815529CF0CD732C24A2B4A1 /* Pods_RunnerTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 384AEFBEB4E5F1DFD18035B9 /* Pods_RunnerTests.framework */; };
+		5E92F524CFE59DA1B28DA1F4 /* Amiri-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F239ABF64009E706682DE86D /* Amiri-Regular.ttf */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
@@ -21,7 +23,12 @@
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 		9CC30D0A299CADE12681233A /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A86A0385C230A89E3E5E6BA1 /* PrivacyInfo.xcprivacy */; };
+		A384A392C70563DCBCA9C6FD /* Inter-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = BDC042ABF75BEFD9CDEEE2C0 /* Inter-Regular.ttf */; };
 		BE1998A91ABC0DEF1C65E598 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F09D6586B379E676E5075A6 /* ShareViewController.swift */; };
+		D3A3471D55168938142DA234 /* LovinityWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BD79DFB02960E77DEC89E7E /* LovinityWidget.swift */; };
+		D7CB9073968B7B046B4C3DA9 /* Inter-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 17B5E96EBF2B90E8E32DAAAD /* Inter-Medium.ttf */; };
+		E3972CB01FC3F5DF8B56FB4C /* SpaceGrotesk-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 36977E5477D58AC509EB6831 /* SpaceGrotesk-Medium.ttf */; };
+		F5BDB488CBE7F8CDFBEED1C1 /* LovinitySnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25DFBCEC4DE96AD245113E66 /* LovinitySnapshot.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -39,6 +46,13 @@
 			remoteGlobalIDString = 1A4358B7271704F22C7145F8;
 			remoteInfo = LovinityShare;
 		};
+		CE04AE84444D0D6E700CE712 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 709D0D7617B01974F61B930F;
+			remoteInfo = LovinityWidget;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -49,6 +63,7 @@
 			dstSubfolderSpec = 13;
 			files = (
 				26B6C8B2E659EC2810BDB11E /* LovinityShare.appex in Embed Foundation Extensions */,
+				0B3EC7BC85D61FA8A897F6F8 /* LovinityWidget.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -72,8 +87,12 @@
 		1101298608AADE17239E4A45 /* Pods-RunnerTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.release.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.release.xcconfig"; sourceTree = "<group>"; };
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
+		17B5E96EBF2B90E8E32DAAAD /* Inter-Medium.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = "Inter-Medium.ttf"; path = "../assets/fonts/Inter-Medium.ttf"; sourceTree = SOURCE_ROOT; };
+		25DFBCEC4DE96AD245113E66 /* LovinitySnapshot.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LovinitySnapshot.swift; sourceTree = "<group>"; };
+		2B0A0B649FB497D16D0F0667 /* LovinityWidget.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = LovinityWidget.entitlements; sourceTree = "<group>"; };
 		331C807B294A618700263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
 		331C8081294A63A400263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		36977E5477D58AC509EB6831 /* SpaceGrotesk-Medium.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = "SpaceGrotesk-Medium.ttf"; path = "../assets/fonts/SpaceGrotesk-Medium.ttf"; sourceTree = SOURCE_ROOT; };
 		384AEFBEB4E5F1DFD18035B9 /* Pods_RunnerTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_RunnerTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		392B897A23242EFA6CF4617F /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
@@ -83,6 +102,7 @@
 		7884E8681EC3CC0400C636F3 /* Runner.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
 		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
+		7BD79DFB02960E77DEC89E7E /* LovinityWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LovinityWidget.swift; sourceTree = "<group>"; };
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Flutter/Debug.xcconfig; sourceTree = "<group>"; };
 		9740EEB31CF90195004384FC /* Generated.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Generated.xcconfig; path = Flutter/Generated.xcconfig; sourceTree = "<group>"; };
 		97C146EE1CF9000F007C117D /* Runner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Runner.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -91,12 +111,16 @@
 		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A86A0385C230A89E3E5E6BA1 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		A97A4FEDD6B16C4225E06556 /* LovinityWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = LovinityWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		B9EAF59E6EE179E3C4083BD7 /* Pods-RunnerTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.debug.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.debug.xcconfig"; sourceTree = "<group>"; };
+		BDC042ABF75BEFD9CDEEE2C0 /* Inter-Regular.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = "Inter-Regular.ttf"; path = "../assets/fonts/Inter-Regular.ttf"; sourceTree = SOURCE_ROOT; };
 		BF0352DF99A20BD08880559B /* LovinityShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = LovinityShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		C03CCD85368AE72A526A6050 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		CDE1411A3FA3D75AD0F0E761 /* Pods-Runner.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig"; sourceTree = "<group>"; };
 		DC3E9DA8A6C940CBF6117050 /* Pods-Runner.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"; sourceTree = "<group>"; };
 		DFD00FE96DA3686F57064E12 /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		ED10ACCDB1283D27043BE149 /* Pods-Runner.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"; sourceTree = "<group>"; };
+		F239ABF64009E706682DE86D /* Amiri-Regular.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = "Amiri-Regular.ttf"; path = "../assets/fonts/Amiri-Regular.ttf"; sourceTree = SOURCE_ROOT; };
 		FEAA2494DA3FB557392BC28E /* LovinityShare.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = LovinityShare.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -122,6 +146,13 @@
 			buildActionMask = 2147483647;
 			files = (
 				4815529CF0CD732C24A2B4A1 /* Pods_RunnerTests.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C878243BB500A8385BD1E3F7 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -170,6 +201,7 @@
 				C4B189E00E5B92CEAAF58122 /* Pods */,
 				9D5314D7268908B5F60E8B79 /* Frameworks */,
 				547D066531C5599E67703B78 /* LovinityShare */,
+				9F1B07F5354E34B39590DB3D /* LovinityWidget */,
 			);
 			sourceTree = "<group>";
 		};
@@ -179,6 +211,7 @@
 				97C146EE1CF9000F007C117D /* Runner.app */,
 				331C8081294A63A400263BE5 /* RunnerTests.xctest */,
 				BF0352DF99A20BD08880559B /* LovinityShare.appex */,
+				A97A4FEDD6B16C4225E06556 /* LovinityWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -209,6 +242,22 @@
 				FFC1693334BA948D180CED09 /* iOS */,
 			);
 			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		9F1B07F5354E34B39590DB3D /* LovinityWidget */ = {
+			isa = PBXGroup;
+			children = (
+				7BD79DFB02960E77DEC89E7E /* LovinityWidget.swift */,
+				25DFBCEC4DE96AD245113E66 /* LovinitySnapshot.swift */,
+				C03CCD85368AE72A526A6050 /* Info.plist */,
+				2B0A0B649FB497D16D0F0667 /* LovinityWidget.entitlements */,
+				36977E5477D58AC509EB6831 /* SpaceGrotesk-Medium.ttf */,
+				BDC042ABF75BEFD9CDEEE2C0 /* Inter-Regular.ttf */,
+				17B5E96EBF2B90E8E32DAAAD /* Inter-Medium.ttf */,
+				F239ABF64009E706682DE86D /* Amiri-Regular.ttf */,
+			);
+			name = LovinityWidget;
+			path = LovinityWidget;
 			sourceTree = "<group>";
 		};
 		C4B189E00E5B92CEAAF58122 /* Pods */ = {
@@ -271,6 +320,23 @@
 			productReference = 331C8081294A63A400263BE5 /* RunnerTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		709D0D7617B01974F61B930F /* LovinityWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EF54E56909D68D8EAADCB2E6 /* Build configuration list for PBXNativeTarget "LovinityWidget" */;
+			buildPhases = (
+				A6A791749ACC7C00C14E5BA4 /* Sources */,
+				C878243BB500A8385BD1E3F7 /* Frameworks */,
+				863B0ED2D57833B5A38F3C9B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LovinityWidget;
+			productName = LovinityWidget;
+			productReference = A97A4FEDD6B16C4225E06556 /* LovinityWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		97C146ED1CF9000F007C117D /* Runner */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 97C147051CF9000F007C117D /* Build configuration list for PBXNativeTarget "Runner" */;
@@ -289,6 +355,7 @@
 			);
 			dependencies = (
 				0336635C577F070B83F82D10 /* PBXTargetDependency */,
+				149D2FDC4E40F5767D1CD16E /* PBXTargetDependency */,
 			);
 			name = Runner;
 			packageProductDependencies = (
@@ -337,6 +404,7 @@
 				97C146ED1CF9000F007C117D /* Runner */,
 				331C8080294A63A400263BE5 /* RunnerTests */,
 				1A4358B7271704F22C7145F8 /* LovinityShare */,
+				709D0D7617B01974F61B930F /* LovinityWidget */,
 			);
 		};
 /* End PBXProject section */
@@ -346,6 +414,17 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		863B0ED2D57833B5A38F3C9B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E3972CB01FC3F5DF8B56FB4C /* SpaceGrotesk-Medium.ttf in Resources */,
+				A384A392C70563DCBCA9C6FD /* Inter-Regular.ttf in Resources */,
+				D7CB9073968B7B046B4C3DA9 /* Inter-Medium.ttf in Resources */,
+				5E92F524CFE59DA1B28DA1F4 /* Amiri-Regular.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -493,6 +572,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A6A791749ACC7C00C14E5BA4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D3A3471D55168938142DA234 /* LovinityWidget.swift in Sources */,
+				F5BDB488CBE7F8CDFBEED1C1 /* LovinitySnapshot.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -501,6 +589,12 @@
 			name = LovinityShare;
 			target = 1A4358B7271704F22C7145F8 /* LovinityShare */;
 			targetProxy = 5126DD1757BD78F759996DEB /* PBXContainerItemProxy */;
+		};
+		149D2FDC4E40F5767D1CD16E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = LovinityWidget;
+			target = 709D0D7617B01974F61B930F /* LovinityWidget */;
+			targetProxy = CE04AE84444D0D6E700CE712 /* PBXContainerItemProxy */;
 		};
 		331C8086294A63A400263BE5 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
@@ -529,6 +623,31 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+		147CDF44CFE4EC1489629439 /* Profile */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9740EEB31CF90195004384FC /* Generated.xcconfig */;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = LovinityWidget/LovinityWidget.entitlements;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				INFOPLIST_FILE = LovinityWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.lovinity.lovinity.LovinityWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Profile;
+		};
 		249021D3217E4FDB00AE95B9 /* Profile */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -677,6 +796,31 @@
 			};
 			name = Profile;
 		};
+		3F150703559482B4742AC963 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9740EEB31CF90195004384FC /* Generated.xcconfig */;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = LovinityWidget/LovinityWidget.entitlements;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				INFOPLIST_FILE = LovinityWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.lovinity.lovinity.LovinityWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
 		533720C25133DDA895172EFC /* Debug */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 9740EEB31CF90195004384FC /* Generated.xcconfig */;
@@ -692,6 +836,31 @@
 					"@executable_path/../../Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.lovinity.lovinity.LovinityShare;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		6533D1613316996768F6D25C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 9740EEB31CF90195004384FC /* Generated.xcconfig */;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = LovinityWidget/LovinityWidget.entitlements;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				INFOPLIST_FILE = LovinityWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.lovinity.lovinity.LovinityWidget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -920,6 +1089,16 @@
 				9034ECDC2A3EE218E452F6F1 /* Release */,
 				533720C25133DDA895172EFC /* Debug */,
 				3DFE29E94E4C0F17CD2C0CDD /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		EF54E56909D68D8EAADCB2E6 /* Build configuration list for PBXNativeTarget "LovinityWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3F150703559482B4742AC963 /* Release */,
+				6533D1613316996768F6D25C /* Debug */,
+				147CDF44CFE4EC1489629439 /* Profile */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

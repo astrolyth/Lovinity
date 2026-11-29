@@ -3,10 +3,16 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:home_widget/home_widget.dart';
 
+import '../../../core/theme/theme_provider.dart';
 import '../../../core/time/local_day.dart';
 import '../../../core/time/tz_sync.dart';
 import '../../auth/domain/auth_controller.dart';
+import '../../calendar/domain/calendar_providers.dart';
+import '../../daily/domain/daily_content_providers.dart';
 import '../../home/domain/home_providers.dart';
+import '../../letters/domain/letter_providers.dart';
+import '../../moments/domain/moments_providers.dart';
+import '../../planning/domain/planning_providers.dart';
 import '../../prayer_log/domain/prayer_log_providers.dart';
 import '../data/widget_snapshot.dart';
 
@@ -18,8 +24,22 @@ import '../data/widget_snapshot.dart';
 /// silently reads nothing, so they are named once here.
 const kWidgetAppGroupId = 'group.com.lovinity.lovinity';
 const kWidgetDataKey = 'lovinity_snapshot';
-const kIosWidgetName = 'LovinityWidget';
-const kAndroidWidgetProvider = 'LovinityWidgetProvider';
+
+/// One widget per feature: iOS widget `kind`
+/// (ios/LovinityWidget/LovinityWidget.swift) → Android provider class
+/// (LovinityWidgetProvider.kt + AndroidManifest.xml). The prayer widget keeps
+/// its original names so widgets already on a home screen survive.
+const kWidgetKinds = {
+  'LovinityWidget': 'LovinityWidgetProvider', // prayer
+  'LovinityVerseWidget': 'LovinityVerseWidget',
+  'LovinityMomentsWidget': 'LovinityMomentsWidget',
+  'LovinityPlansWidget': 'LovinityPlansWidget',
+  'LovinityLettersWidget': 'LovinityLettersWidget',
+};
+
+/// Widget taps open `lovinity://widget/<route>?homeWidget`; this is the route.
+String? widgetTapRoute(Uri? uri) =>
+    uri == null || uri.host != 'widget' || uri.path.isEmpty ? null : uri.path;
 
 /// Writes snapshots into the shared container and asks the OS to redraw.
 ///
@@ -35,10 +55,9 @@ class HomeWidgetBridge implements WidgetBridge {
   Future<void> publish(WidgetSnapshot snapshot) async {
     await HomeWidget.setAppGroupId(kWidgetAppGroupId);
     await HomeWidget.saveWidgetData<String>(kWidgetDataKey, snapshot.toJson());
-    await HomeWidget.updateWidget(
-      iOSName: kIosWidgetName,
-      androidName: kAndroidWidgetProvider,
-    );
+    for (final MapEntry(key: ios, value: android) in kWidgetKinds.entries) {
+      await HomeWidget.updateWidget(iOSName: ios, androidName: android);
+    }
   }
 }
 
@@ -84,9 +103,36 @@ final widgetPublisherProvider = Provider<void>((ref) {
   final deviceTz = ref.watch(deviceTimezoneProvider).asData?.value;
   final nextPrayer = ref.watch(nextPrayerProvider);
   final session = ref.watch(authSessionProvider).asData?.value;
+  final theme = ref.watch(themeProvider);
+  final verse = ref.watch(dailyContentProvider).asData?.value?.verse;
+  final moments = ref.watch(momentsProvider).asData?.value ?? const [];
+  final upcoming = ref.watch(upcomingEventsProvider);
+  final todayKey = ref.watch(calendarTodayKeyProvider);
+  final weekKey = ref.watch(currentWeekKeyProvider);
+  final plans = ref.watch(mealPlansProvider).asData?.value ?? const [];
+  final groceries = ref.watch(activeGroceryItemsProvider);
+  final sealed = ref.watch(sealedLettersProvider);
+  final opened = ref.watch(openedLettersProvider);
 
   // Nothing truthful to show before the user is signed in and anchored.
   if (session == null || deviceTz == null) return;
+
+  final selfId = session.user.id;
+  final now = DateTime.now();
+  final today = DateTime.parse(todayKey);
+  final todaysMoments = widgetMoments(
+    newestFirst: moments,
+    selfId: selfId,
+    now: now,
+  );
+  final letters = widgetLetters(
+    sealedByMe: sealed,
+    opened: opened,
+    selfId: selfId,
+  );
+  final weekPlan = plans
+      .where((p) => dayKey(p.weekStarting) == weekKey)
+      .firstOrNull;
 
   final snapshot = buildSnapshot(
     ownName: ownProfile?.displayName ?? 'You',
@@ -98,8 +144,21 @@ final widgetPublisherProvider = Provider<void>((ref) {
     // zones make the widget drop its day-attribution line, which is the right
     // rendering when there is no second person to attribute anything to.
     spouseTz: spouseProfile?.timezone ?? deviceTz,
-    now: DateTime.now(),
+    now: now,
     nextPrayer: nextPrayer,
+    verseText: verse?.translation,
+    verseReference: verse?.reference,
+    verseArabic: verse?.arabicText,
+    palette: widgetPalette(theme.palette),
+    ownMomentToday: todaysMoments.ownToday,
+    spouseMomentsToday: todaysMoments.theirsToday,
+    events: widgetEvents(upcoming),
+    mealsDay: todayKey,
+    meals: widgetMeals(weekPlan, today),
+    groceries: widgetGroceries(groceries),
+    lettersSealed: sealed.length,
+    nextLetterAt: letters.nextMine,
+    spouseLetterAt: letters.latestTheirs,
     latitude: ownProfile?.latitude,
     longitude: ownProfile?.longitude,
     calcMethod: ownProfile?.calcMethod,

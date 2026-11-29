@@ -1,66 +1,61 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Home-screen widget layout.
+  Prayer widget: next prayer countdown and both spouses' check-ins, each
+  attributed to its own day when the two of you are on different dates.
 
-  RemoteViews supports only a fixed subset of views and attributes — no custom
-  views, no ConstraintLayout, no data binding. LinearLayout with TextViews is
-  deliberate rather than lazy.
-
-  Every TextView is populated from the snapshot in LovinityWidgetProvider, so
-  none carry placeholder text: a hardcoded default would flash on screen before
-  the first bind and read as real data.
+  RemoteViews allows only a fixed set of views (no custom views or
+  ConstraintLayout), so cards are an ImageView shape behind the content. The
+  provider tints those shapes and every text to the active app theme. The XML
+  colours are the Midnight theme, so the widget picker preview looks right.
+  Data views hold no placeholder text: the provider fills them all.
 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="16dp"
-    android:background="@drawable/lovinity_widget_background">
+    android:layout_height="match_parent">
 
-    <TextView
-        android:id="@+id/widget_prayer"
+    <ImageView
+        android:id="@+id/widget_bg"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:textSize="18sp"
-        android:textStyle="bold"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:textColor="@android:color/white" />
+        android:layout_height="match_parent"
+        android:src="@drawable/lovinity_widget_background"
+        android:scaleType="fitXY"
+        android:tint="#0A0A0A"
+        android:importantForAccessibility="no" />
 
-    <TextView
-        android:id="@+id/widget_counts"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:textSize="14sp"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:textColor="@android:color/white" />
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="16dp">
 
-    <!--
-      Day attribution. Empty for same-zone couples, so the widget only pays for
-      the extra line when there is a real discrepancy to explain.
-    -->
-    <TextView
-        android:id="@+id/widget_days"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:textSize="11sp"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:alpha="0.75"
-        android:textColor="@android:color/white" />
+        <TextView android:id="@+id/widget_eyebrow" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="NEXT PRAYER" android:textSize="10sp" android:letterSpacing="0.09" android:fontFamily="sans-serif-medium" android:maxLines="1" android:textColor="#F2C14E" />
 
-    <TextView
-        android:id="@+id/widget_verse"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:textSize="12sp"
-        android:maxLines="3"
-        android:ellipsize="end"
-        android:alpha="0.9"
-        android:textColor="@android:color/white" />
+        <TextView android:id="@+id/widget_empty" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textSize="14sp" android:textColor="#A79E8E" android:visibility="gone" />
 
-</LinearLayout>
+        <LinearLayout android:id="@+id/widget_content" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:layout_marginTop="6dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:baselineAligned="true">
+                <TextView android:id="@+id/prayer_name" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="26sp" android:maxLines="1" android:ellipsize="end" android:textColor="#F5F1E8" android:fontFamily="sans-serif-medium" />
+                <TextView android:id="@+id/prayer_in" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="14sp" android:maxLines="1" android:ellipsize="end" android:textColor="#A79E8E" android:layout_marginStart="8dp" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="10dp">
+                <FrameLayout android:id="@+id/own_tile" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" >
+            <ImageView android:id="@+id/own_tile_bg" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:src="@drawable/lovinity_widget_tile" android:scaleType="fitXY" android:tint="#1C1A16" android:importantForAccessibility="no" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="10dp">
+                <TextView android:id="@+id/own_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="11sp" android:maxLines="1" android:ellipsize="end" android:textColor="#A79E8E" /><TextView android:id="@+id/own_dots" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="15sp" android:maxLines="1" android:ellipsize="end" android:textColor="#F5F1E8" android:letterSpacing="0.2" />
+            </LinearLayout>
+        </FrameLayout>
+                <FrameLayout android:id="@+id/spouse_tile" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="8dp">
+            <ImageView android:id="@+id/spouse_tile_bg" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:src="@drawable/lovinity_widget_tile" android:scaleType="fitXY" android:tint="#1C1A16" android:importantForAccessibility="no" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="10dp">
+                <TextView android:id="@+id/spouse_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="11sp" android:maxLines="1" android:ellipsize="end" android:textColor="#A79E8E" /><TextView android:id="@+id/spouse_dots" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="15sp" android:maxLines="1" android:ellipsize="end" android:textColor="#F5F1E8" android:letterSpacing="0.2" />
+            </LinearLayout>
+        </FrameLayout>
+            </LinearLayout>
+            <TextView android:id="@+id/prayer_days" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="11sp" android:maxLines="1" android:ellipsize="end" android:textColor="#A79E8E" android:layout_marginTop="6dp" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>
