@@ -46,15 +46,25 @@ String? widgetTapRoute(Uri? uri) =>
 /// Abstracted so the publish logic can be tested without a platform channel.
 abstract class WidgetBridge {
   Future<void> publish(WidgetSnapshot snapshot);
+
+  /// Removes the snapshot, returning every widget to its empty state.
+  Future<void> clear();
 }
 
 class HomeWidgetBridge implements WidgetBridge {
   const HomeWidgetBridge();
 
   @override
-  Future<void> publish(WidgetSnapshot snapshot) async {
+  Future<void> publish(WidgetSnapshot snapshot) => _save(snapshot.toJson());
+
+  @override
+  // Both native readers treat unparseable JSON as "no snapshot". Not null: the
+  // iOS plugin may receive that as NSNull, which UserDefaults can't store.
+  Future<void> clear() => _save('');
+
+  Future<void> _save(String json) async {
     await HomeWidget.setAppGroupId(kWidgetAppGroupId);
-    await HomeWidget.saveWidgetData<String>(kWidgetDataKey, snapshot.toJson());
+    await HomeWidget.saveWidgetData<String>(kWidgetDataKey, json);
     for (final MapEntry(key: ios, value: android) in kWidgetKinds.entries) {
       await HomeWidget.updateWidget(iOSName: ios, androidName: android);
     }
@@ -179,6 +189,23 @@ final widgetPublisherProvider = Provider<void>((ref) {
       guard.last = null;
     }
   }());
+});
+
+/// Clears the widgets when nobody is signed in or the account changes: the
+/// snapshot is device-wide, so it would otherwise show the last account's data
+/// to whoever uses the device next. Kept alive by the app shell (app.dart).
+final widgetAccountGuardProvider = Provider<void>((ref) {
+  ref.listen(
+    authSessionProvider.select((s) => (known: s.hasValue, id: s.value?.user.id)),
+    (previous, next) {
+      if (!next.known) return;
+      final switched = previous?.id != null && previous?.id != next.id;
+      if (next.id != null && !switched) return;
+      ref.read(_publishGuardProvider).last = null;
+      unawaited(ref.read(widgetBridgeProvider).clear().catchError((_) {}));
+    },
+    fireImmediately: true,
+  );
 });
 
 /// The day key each side's count belongs to, for the widget's attribution line.

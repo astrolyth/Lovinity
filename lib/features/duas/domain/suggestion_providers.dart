@@ -34,19 +34,25 @@ final todayAmeensProvider = StreamProvider<Map<String, DateTime>>((ref) {
 final moodStoreProvider =
     Provider<MoodStore>((ref) => MoodStore(ref.read(secureStorageProvider)));
 
+final _selfIdProvider = Provider<String?>(
+  (ref) => ref.watch(authSessionProvider).asData?.value?.user.id,
+);
+
 class TodayMood extends AsyncNotifier<Mood?> {
   @override
   Future<Mood?> build() async {
     final key = ref.watch(adhkarTodayKeyProvider);
-    if (key == null) return null;
-    return ref.read(moodStoreProvider).read(key);
+    final userId = ref.watch(_selfIdProvider);
+    if (key == null || userId == null) return null;
+    return ref.read(moodStoreProvider).read(userId, key);
   }
 
   Future<void> set(Mood? mood) async {
     final key = ref.read(adhkarTodayKeyProvider);
-    if (key == null) return;
+    final userId = ref.read(_selfIdProvider);
+    if (key == null || userId == null) return;
     state = AsyncData(mood);
-    await ref.read(moodStoreProvider).write(key, mood);
+    await ref.read(moodStoreProvider).write(userId, key, mood);
   }
 }
 

@@ -67,4 +67,15 @@ begin
   raise notice 'PASS: chat-media is size-capped';
 end $$;
 
+-- 6. The gender reads lock their rows (a real race needs two sessions).
+do $$
+begin
+  if (select count(*) from regexp_matches(
+        pg_get_functiondef('public.accept_pairing_invite(text)'::regprocedure),
+        'from public\.users where id = \S+ for share', 'g')) <> 2 then
+    raise exception 'FAIL: accept_pairing_invite reads gender without FOR SHARE';
+  end if;
+  raise notice 'PASS: accept_pairing_invite locks both gender rows';
+end $$;
+
 rollback;

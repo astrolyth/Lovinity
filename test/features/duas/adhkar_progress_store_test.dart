@@ -25,16 +25,27 @@ class MemStorage extends Fake implements FlutterSecureStorage {
 void main() {
   test('save then load round-trips', () async {
     final store = AdhkarProgressStore(MemStorage());
-    await store.save('2026-11-16', AdhkarSet.morning, {'a': 2});
-    expect(await store.load('2026-11-16', AdhkarSet.morning), {'a': 2});
+    await store.save('a', '2026-11-16', AdhkarSet.morning, {'a': 2});
+    expect(await store.load('a', '2026-11-16', AdhkarSet.morning), {'a': 2});
   });
 
   test('new day returns {} and deletes the old key', () async {
     final mem = MemStorage();
     final store = AdhkarProgressStore(mem);
-    await store.save('2026-11-16', AdhkarSet.morning, {'a': 2});
+    await store.save('a', '2026-11-16', AdhkarSet.morning, {'a': 2});
     mem.data['other'] = 'keep';
-    expect(await store.load('2026-11-17', AdhkarSet.morning), isEmpty);
+    expect(await store.load('a', '2026-11-17', AdhkarSet.morning), isEmpty);
     expect(mem.data.keys, ['other']);
+  });
+
+  test('another account on the same day sees nothing; own counts survive',
+      () async {
+    final mem = MemStorage();
+    final store = AdhkarProgressStore(mem);
+    mem.data['adhkar:2026-11-16:morning'] = '{"x":1}'; // old unowned key
+    await store.save('a', '2026-11-16', AdhkarSet.morning, {'a': 2});
+    expect(await store.load('b', '2026-11-16', AdhkarSet.morning), isEmpty);
+    expect(await store.load('a', '2026-11-16', AdhkarSet.morning), {'a': 2});
+    expect(mem.data.keys, ['adhkar:a:2026-11-16:morning']);
   });
 }

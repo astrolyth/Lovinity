@@ -81,7 +81,8 @@ final signalSessionServiceProvider =
 
 /// Sign out. Wipes nothing: each account's local data lives in its own
 /// database file and key namespace, so signing back in (as the same or a
-/// different account) needs no cleanup and loses no history.
+/// different account) needs no cleanup and loses no history. The home-screen
+/// widget snapshot is the exception; `widgetAccountGuardProvider` clears it.
 final signOutProvider = Provider<Future<void> Function()>((ref) {
   return () async {
     // Unregister the push token BEFORE clearing the session: it needs the

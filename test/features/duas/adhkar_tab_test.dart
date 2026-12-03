@@ -189,7 +189,7 @@ void main() {
     await tester.tap(find.text('Item 1'));
     await tester.pumpAndSettle();
     expect(find.text('1/3'), findsOneWidget);
-    expect(st.data.keys, ['adhkar:2026-11-16:morning']);
+    expect(st.data.keys, ['adhkar:me:2026-11-16:morning']);
     now = DateTime.utc(2026, 11, 17, 1);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpAndSettle();

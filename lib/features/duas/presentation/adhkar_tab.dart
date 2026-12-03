@@ -33,13 +33,16 @@ class _AdhkarTabState extends ConsumerState<AdhkarTab> {
     final p = context.lov;
     final dayKey = ref.watch(adhkarTodayKeyProvider);
     final profile = ref.watch(ownProfileProvider);
+    final selfId = ref.watch(
+      authSessionProvider.select((s) => s.asData?.value?.user.id),
+    );
     Widget note(String t) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 24),
       child: Center(
         child: Text(t, style: TextStyle(fontSize: 14, color: p.muted)),
       ),
     );
-    if (dayKey == null) {
+    if (dayKey == null || selfId == null) {
       return profile.isLoading
           ? const Center(child: CircularProgressIndicator())
           : note('Adhkar are on their way.');
@@ -72,9 +75,11 @@ class _AdhkarTabState extends ConsumerState<AdhkarTab> {
                   onChanged: (s) => setState(() => _set = s),
                 ),
                 const SizedBox(height: 12),
-                // Keyed on the day so a rollover reloads progress.
+                // Keyed on account and day so a switch or rollover reloads
+                // progress.
                 _SetCard(
-                  key: ValueKey('$dayKey|${selected.dbValue}'),
+                  key: ValueKey('$selfId|$dayKey|${selected.dbValue}'),
+                  userId: selfId,
                   set: selected,
                   dayKey: dayKey,
                   items: bySet[selected]!,
@@ -89,11 +94,13 @@ class _AdhkarTabState extends ConsumerState<AdhkarTab> {
 class _SetCard extends ConsumerStatefulWidget {
   const _SetCard({
     super.key,
+    required this.userId,
     required this.set,
     required this.dayKey,
     required this.items,
   });
 
+  final String userId;
   final AdhkarSet set;
   final String dayKey;
   final List<LibraryDua> items;
@@ -109,11 +116,12 @@ class _SetCardState extends ConsumerState<_SetCard> {
   @override
   void initState() {
     super.initState();
-    ref.read(adhkarProgressStoreProvider).load(widget.dayKey, widget.set).then((
-      c,
-    ) {
-      if (mounted) setState(() => _counts = c);
-    });
+    ref
+        .read(adhkarProgressStoreProvider)
+        .load(widget.userId, widget.dayKey, widget.set)
+        .then((c) {
+          if (mounted) setState(() => _counts = c);
+        });
   }
 
   bool get _allDone =>
@@ -126,7 +134,7 @@ class _SetCardState extends ConsumerState<_SetCard> {
     // Best effort: a secure-storage failure only loses local progress.
     ref
         .read(adhkarProgressStoreProvider)
-        .save(widget.dayKey, widget.set, _counts!)
+        .save(widget.userId, widget.dayKey, widget.set, _counts!)
         .catchError((_) {});
   }
 
@@ -149,9 +157,7 @@ class _SetCardState extends ConsumerState<_SetCard> {
   Widget build(BuildContext context) {
     final p = context.lov;
     final counts = _counts;
-    final selfId = ref.watch(
-      authSessionProvider.select((s) => s.asData?.value?.user.id),
-    );
+    final selfId = widget.userId;
     final coupleId = ref.watch(
       currentCoupleProvider.select((c) => c.asData?.value?.id),
     );
@@ -166,7 +172,6 @@ class _SetCardState extends ConsumerState<_SetCard> {
         !mine &&
         !_completeCalled &&
         completions != null &&
-        selfId != null &&
         coupleId != null) {
       _completeCalled = true;
       WidgetsBinding.instance.addPostFrameCallback(

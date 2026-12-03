@@ -6,6 +6,7 @@ import 'package:lovinity/core/theme/theme.dart';
 import 'package:lovinity/core/time/timezone_bootstrap.dart';
 import 'package:lovinity/features/auth/domain/auth_controller.dart';
 import 'package:lovinity/features/calendar/domain/calendar_providers.dart';
+import 'package:lovinity/features/duas/data/mood_store.dart';
 import 'package:lovinity/features/duas/data/dua_library_repository.dart';
 import 'package:lovinity/features/duas/domain/adhkar_providers.dart';
 import 'package:lovinity/features/duas/domain/dua_library_providers.dart';
@@ -37,18 +38,23 @@ LibraryDua _d(String id, String tag) => LibraryDua(
       sortOrder: 0,
     );
 
+Session _session(String id) => Session(
+      accessToken: 't',
+      tokenType: 'bearer',
+      user: User(
+          id: id,
+          appMetadata: const {},
+          userMetadata: const {},
+          aud: 'a',
+          createdAt: '2020-01-01'),
+    );
+
 Future<MemStorage> _pump(WidgetTester tester, List<LibraryDua> lib) async {
   final mem = MemStorage();
-  final session = Session(
-    accessToken: 't',
-    tokenType: 'bearer',
-    user: const User(
-        id: 'me', appMetadata: {}, userMetadata: {}, aud: 'a', createdAt: '2020-01-01'),
-  );
   await tester.pumpWidget(ProviderScope(
     overrides: [
       duaLibraryProvider.overrideWith((ref) async => lib),
-      authSessionProvider.overrideWith((ref) => Stream.value(session)),
+      authSessionProvider.overrideWith((ref) => Stream.value(_session('me'))),
       ownProfileProvider.overrideWith((ref) async => _profile),
       spouseProfileProvider.overrideWith((ref) async => null),
       upcomingEventsProvider.overrideWithValue(const []),
@@ -80,11 +86,11 @@ void main() {
     expect(find.text('DUA FOR TODAY · FOR THE TWO OF YOU'), findsOneWidget);
     await tester.tap(find.text('Anxious'));
     await tester.pumpAndSettle();
-    expect(mem.data['mood:2026-11-17'], 'anxious');
+    expect(mem.data['mood:me:2026-11-17'], 'anxious');
     expect(find.text("Because you're feeling anxious"), findsOneWidget);
     await tester.tap(find.text('Anxious'));
     await tester.pumpAndSettle();
-    expect(mem.data.containsKey('mood:2026-11-17'), isFalse);
+    expect(mem.data.containsKey('mood:me:2026-11-17'), isFalse);
     expect(find.text("Because you're feeling anxious"), findsNothing);
   });
 
@@ -93,6 +99,7 @@ void main() {
     // Pacific/Auckland is UTC+13 in November.
     var now = DateTime.utc(2026, 11, 16, 10, 30); // 23:30 on the 16th
     final c = ProviderContainer(overrides: [
+      authSessionProvider.overrideWith((ref) => Stream.value(_session('me'))),
       ownProfileProvider.overrideWith((ref) async => const UserProfile(
             id: 'me',
             displayName: 'Me',
@@ -105,6 +112,8 @@ void main() {
       nowProvider.overrideWithValue(() => now),
     ]);
     c.listen(dayTickProvider, (_, _) {}); // as HomeScreen does
+    c.listen(todayMoodProvider, (_, _) {});
+    await c.read(authSessionProvider.future);
     await c.read(ownProfileProvider.future);
     expect(c.read(adhkarTodayKeyProvider), '2026-11-16');
     await c.read(todayMoodProvider.future);
@@ -117,5 +126,15 @@ void main() {
     expect(c.read(adhkarTodayKeyProvider), '2026-11-17');
     expect(await c.read(todayMoodProvider.future), isNull);
     c.dispose(); // cancels the midnight timer
+  });
+
+  test('mood is not shared between accounts on one device', () async {
+    final mem = MemStorage();
+    mem.data['mood:2026-11-17'] = 'sad'; // old unowned key
+    final store = MoodStore(mem);
+    await store.write('a', '2026-11-17', Mood.anxious);
+    expect(await store.read('b', '2026-11-17'), isNull);
+    expect(await store.read('a', '2026-11-17'), Mood.anxious);
+    expect(mem.data.keys, ['mood:a:2026-11-17']);
   });
 }

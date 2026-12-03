@@ -82,6 +82,8 @@ class _LovinityAppState extends ConsumerState<LovinityApp> {
     unawaited(_initWidgetTaps());
     // Lives as long as the app: clears a pending share on account change.
     ref.listenManual(pendingShareAccountGuardProvider, (_, _) {});
+    // Likewise clears the home-screen widgets.
+    ref.listenManual(widgetAccountGuardProvider, (_, _) {});
   }
 
   Future<void> _initPush() async {
