@@ -45,7 +45,11 @@ class TypingChannel {
     required SupabaseClient supabase,
     required String conversationId,
     Duration quiet = const Duration(seconds: 3),
-  }) : _channel = supabase.channel('chat:$conversationId') {
+  }) : _channel = supabase.channel(
+          'chat:$conversationId',
+          // Realtime admits only the couple (20261203000004).
+          opts: const RealtimeChannelConfig(private: true),
+        ) {
     _debouncer = TypingDebouncer(quiet: quiet, emit: _sendTyping);
     _channel
         .onBroadcast(

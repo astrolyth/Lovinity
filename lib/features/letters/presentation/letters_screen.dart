@@ -1,3 +1,5 @@
+import 'package:cryptography/cryptography.dart'
+    show SecretBoxAuthenticationError;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/theme.dart';
@@ -6,6 +8,7 @@ import 'package:intl/intl.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../auth/domain/auth_controller.dart';
+import '../../pairing/domain/pairing_providers.dart';
 import '../../home/domain/home_providers.dart';
 import '../data/letter_repository.dart';
 import '../domain/letter_providers.dart';
@@ -447,8 +450,12 @@ class _OpenedTileState extends ConsumerState<_OpenedTile> {
       _error = null;
     });
     try {
+      final coupleId = ref.read(currentCoupleProvider).asData?.value?.id;
+      final keyService = ref.read(letterKeyServiceProvider);
+      final repo = ref.read(letterRepositoryProvider);
       final key = await ref.read(ensureLetterKeyProvider.future);
-      if (key == null) {
+      if (!mounted) return;
+      if (key == null || coupleId == null) {
         setState(() {
           _loading = false;
           // Honest about the cause: this device has no key and could not get
@@ -460,9 +467,10 @@ class _OpenedTileState extends ConsumerState<_OpenedTile> {
         });
         return;
       }
-      final body = await ref
-          .read(letterRepositoryProvider)
-          .openBody(letterId: widget.letter.id, letterKey: key);
+      final body = await repo.openBody(
+        letterId: widget.letter.id,
+        letterKeys: await keyService.readAll(coupleId),
+      );
       if (!mounted) return;
       if (body == null) {
         setState(() {
@@ -476,8 +484,18 @@ class _OpenedTileState extends ConsumerState<_OpenedTile> {
         _body = body;
       });
       if (widget.letter.unlockedAt == null) {
-        await ref.read(letterRepositoryProvider).markOpened(widget.letter.id);
+        await repo.markOpened(widget.letter.id);
       }
+    } on SecretBoxAuthenticationError {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        // This device's own key has been sent by now; the spouse's app answers
+        // with the older ones (ChatService).
+        _error =
+            'This letter was sealed with a key this device does not have yet. '
+            'Ask your partner to open Lovinity, then tap to try again.';
+      });
     } catch (_) {
       if (!mounted) return;
       setState(() {

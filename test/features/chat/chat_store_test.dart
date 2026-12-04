@@ -39,6 +39,19 @@ void main() {
     expect(row.attachmentKind, 'location');
   });
 
+  test('a location update cannot overwrite any other message', () async {
+    await store.upsertMessage(id: 'm1', senderId: 'a', body: 'hi',
+        createdAt: DateTime(2026), status: 'sent');
+    await store.upsertLocation(id: 's1', senderId: 'a', json: '{"lat":1}',
+        createdAt: DateTime(2026, 1, 2), status: 'sent');
+    for (final id in ['m1', 's1']) {
+      await store.upsertLocation(id: id, senderId: 'b', json: '{"lat":9}',
+          createdAt: DateTime(2026, 1, 3), status: 'delivered');
+    }
+    final rows = await store.watchConversation().first;
+    expect(rows.map((r) => r.body), ['hi', '{"lat":1}']);
+  });
+
   test('deleteMessage removes only that message and its reactions', () async {
     await store.upsertMessage(id: 'm1', senderId: 'a', body: 'hi',
         createdAt: DateTime(2026), status: 'sent');

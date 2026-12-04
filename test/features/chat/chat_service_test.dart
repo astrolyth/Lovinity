@@ -10,6 +10,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:lovinity/core/crypto/key_vault.dart';
+import 'package:lovinity/core/crypto/letter_crypto.dart';
 import 'package:lovinity/core/crypto/prekey_bundle_source.dart';
 import 'package:lovinity/core/crypto/secure_store.dart';
 import 'package:lovinity/core/crypto/signal_keys.dart';
@@ -121,7 +122,9 @@ class _FakeBundles implements PreKeyBundleSource {
       identityPub: p.identityPub,
       signedPrekeyId: p.signedPrekeyId,
       signedPrekeyPub: p.signedPrekeyPub,
-      signedPrekeySig: p.signedPrekeySig,
+      // A copy, as from the server: libsignal clears the sign bit in place when
+      // verifying, so a second check of the same bytes would fail.
+      signedPrekeySig: Uint8List.fromList(p.signedPrekeySig),
       oneTimePrekeyId: otp.id,
       oneTimePrekeyPub: otp.pub,
     );
@@ -179,6 +182,7 @@ class _FakeChatRepo extends ChatRepository {
     required int senderDeviceNum,
     required List<EncryptedCopy> copies,
     String? messageId,
+    bool silent = false,
   }) async {
     sendEnvelopesCalls.add(
         (senderDeviceNum: senderDeviceNum, copies: copies, messageId: messageId));
@@ -914,6 +918,53 @@ void main() {
     expect(row!.downloadStatus, 'downloaded');
     expect(row.localMediaPath, 'fake-cache/msg-dl-1');
     expect(cache.written['msg-dl-1'], plaintext);
+  });
+
+  test('a received letter key is added, and ours are sent back once', () async {
+    final keys = LetterKeyService(InMemorySecureStore());
+    final ours = (await keys.ensure('couple-1')).key;
+    final theirs = await generateLetterKey();
+    final svc = ChatService(
+      session: self1.service,
+      repo: repo,
+      store: store,
+      selfUserId: selfUserId,
+      spouseUserId: spouseUserId,
+      selfDeviceNum: 1,
+      coupleId: 'couple-1',
+      cache: _FakeMediaCache(),
+      letterKeys: keys,
+    );
+    Future<void> receive(String id) async {
+      final copies = await spouse1.service.encryptFor(
+        recipientUserId: selfUserId,
+        plaintext: encodePayload(
+            LetterKeyPayload(coupleId: 'couple-1', letterKey: theirs)),
+      );
+      final copy = copies
+          .firstWhere((c) => c.userId == selfUserId && c.deviceNum == 1);
+      await svc.handleInboxRow({
+        'id': 'env-$id',
+        'message_id': 'msg-$id',
+        'sender_id': spouseUserId,
+        'sender_device_num': 1,
+        'recipient_device_num': 1,
+        'cipher_type': copy.cipherType,
+        'ciphertext': copy.ciphertext,
+        'created_at': DateTime(2026).toIso8601String(),
+      });
+    }
+
+    await receive('1');
+    expect(await keys.readAll('couple-1'), [ours, theirs]);
+    // The reply is sent in the background.
+    for (var i = 0; i < 200 && repo.sendEnvelopesCalls.isEmpty; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 25));
+    }
+    expect(repo.sendEnvelopesCalls, hasLength(1));
+    await receive('2'); // already held: no reply, so two devices can't loop
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    expect(repo.sendEnvelopesCalls, hasLength(1));
   });
 
   test('downloadAttachment marks the row failed when the repo download throws', () async {

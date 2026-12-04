@@ -14,6 +14,7 @@ import 'core/security/app_lock.dart';
 import 'core/theme/theme.dart';
 import 'core/theme/theme_provider.dart';
 import 'features/wall/domain/wall_share_routing.dart';
+import 'features/prayer_log/domain/adhan_reminders.dart';
 import 'features/widget/domain/widget_providers.dart';
 
 /// Handles a push notification the OS delivers while the app is backgrounded
@@ -84,6 +85,8 @@ class _LovinityAppState extends ConsumerState<LovinityApp> {
     ref.listenManual(pendingShareAccountGuardProvider, (_, _) {});
     // Likewise clears the home-screen widgets.
     ref.listenManual(widgetAccountGuardProvider, (_, _) {});
+    // And the account's scheduled adhan reminders.
+    ref.listenManual(adhanAccountGuardProvider, (_, _) {});
   }
 
   Future<void> _initPush() async {

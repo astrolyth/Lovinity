@@ -15,7 +15,7 @@ class QuestionCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    // The queue question, not the calendar one: `questionAnswersProvider`
+    // The queue question, not the calendar one: `answeredByProvider`
     // below is scoped to the queue, so reading the question from anywhere
     // else would badge this card with answers to a different question.
     // `asData?.value`: the question screen's "Next question" invalidate
@@ -29,15 +29,15 @@ class QuestionCard extends ConsumerWidget {
     final ownName = ref.watch(ownProfileProvider).asData?.value?.displayName;
     final spouseName =
         ref.watch(spouseProfileProvider).asData?.value?.displayName;
-    final answers = ref.watch(questionAnswersProvider).asData?.value ?? const [];
+    final answeredBy = ref.watch(answeredByProvider);
 
     // Covers both "not loaded yet" and "queue exhausted": the card just
     // disappears from home rather than showing an empty state of its own.
     if (q == null) return const SizedBox.shrink();
 
     final myId = session?.user.id;
-    final myAnswered = answers.any((a) => a.authorId == myId);
-    final spouseAnswered = answers.any((a) => a.authorId != myId);
+    final myAnswered = answeredBy.contains(myId);
+    final spouseAnswered = answeredBy.any((id) => id != myId);
     final bothAnswered = myAnswered && spouseAnswered;
 
     return LovCard(

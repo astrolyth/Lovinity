@@ -49,6 +49,14 @@ DateTime vlogDay(DateTime local) {
   return DateTime(shifted.year, shifted.month, shifted.day);
 }
 
+/// [all] without the spouse's moments from today until you've shared one too.
+List<Moment> unveiled(List<Moment> all, String selfId, DateTime now) {
+  final today = vlogDay(now);
+  bool isToday(Moment m) => vlogDay(m.createdAt) == today;
+  if (all.any((m) => m.senderId == selfId && isToday(m))) return all;
+  return all.where((m) => !isToday(m)).toList();
+}
+
 /// Groups newest-first moments by [vlogDay], keeping order.
 List<(DateTime, List<Moment>)> groupByDay(List<Moment> moments) {
   final out = <(DateTime, List<Moment>)>[];

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/notifications/notification_providers.dart';
 import '../../../core/time/prayer_engine.dart';
+import '../../auth/domain/auth_controller.dart';
 import '../../cycle/domain/cycle_providers.dart';
 import '../../home/domain/home_providers.dart';
 import '../../settings/domain/settings_providers.dart';
@@ -63,6 +64,15 @@ final adhanReminderSchedulerProvider = Provider<void>((ref) {
             ),
         ];
   unawaited(_reschedule(push.available, adhanSlots(days, DateTime.now())));
+});
+
+/// Cancels the reminders on sign-out; the scheduler above only runs under
+/// HomeScreen. Kept alive by the app shell (app.dart).
+final adhanAccountGuardProvider = Provider<void>((ref) {
+  ref.listen(authSessionProvider.select((s) => s.value?.user.id), (prev, next) {
+    if (prev == null || prev == next) return;
+    unawaited(_reschedule(ref.read(pushServiceProvider).available, const []));
+  });
 });
 
 Future<void> _reschedule(

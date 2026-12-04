@@ -87,7 +87,7 @@ Deno.test("parseDispatchBody: rejects a type outside the allow-list", () => {
   assertThrows(() =>
     parseDispatchBody({
       user_id: "11111111-2222-3333-4444-555555555555",
-      type: "marketing", // not 'chat' | 'pairing' | 'wall'
+      type: "marketing", // not a dispatch_push() type
       title: "t",
       body: "b",
     })
@@ -208,6 +208,18 @@ Deno.test("buildFcmMessage: is content-free -- output contains only the passed t
       allowed.has(s),
       `unexpected/invented string literal in FCM message: ${JSON.stringify(s)} in ${serialized}`,
     );
+  }
+});
+
+Deno.test("parseDispatchBody: accepts every type the database sends", () => {
+  for (const type of ["chat", "pairing", "wall", "moment", "moment_nudge", "dua"]) {
+    const body = {
+      user_id: "00000000-0000-4000-8000-000000000001",
+      type,
+      title: "t",
+      body: "b",
+    };
+    assert(parseDispatchBody(body).type === type);
   }
 });
 

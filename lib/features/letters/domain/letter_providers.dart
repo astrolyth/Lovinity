@@ -87,8 +87,18 @@ final openedLettersProvider = Provider<List<LetterSummary>>((ref) {
 /// the person it was written for.
 final ensureLetterKeyProvider =
     FutureProvider.autoDispose<Uint8List?>((ref) async {
-  final coupleId =
-      ref.watch(currentCoupleProvider.select((c) => c.asData?.value?.id));
+  // Callers only `read` this, so without a link it is disposed at the first
+  // await and the next `ref.read` throws.
+  final link = ref.keepAlive();
+  try {
+    return await _ensureLetterKey(ref);
+  } finally {
+    link.close();
+  }
+});
+
+Future<Uint8List?> _ensureLetterKey(Ref ref) async {
+  final coupleId = ref.read(currentCoupleProvider).asData?.value?.id;
   if (coupleId == null) return null;
 
   final service = ref.read(letterKeyServiceProvider);
@@ -103,11 +113,11 @@ final ensureLetterKeyProvider =
 
   final delivered = await chat.sendLetterKey(result.key);
   if (!delivered) {
-    await service.clear(coupleId);
+    await service.remove(coupleId, result.key);
     return null;
   }
   return result.key;
-});
+}
 
 /// Notifies when a letter opens, or when the spouse seals a new one for you.
 ///

@@ -112,7 +112,7 @@ void main() {
         () async {
       final service = LetterKeyService(InMemorySecureStore());
       final first = await service.ensure('couple-1');
-      await service.clear('couple-1');
+      await service.remove('couple-1', first.key);
       expect(await service.read('couple-1'), isNull);
 
       final second = await service.ensure('couple-1');
@@ -132,8 +132,27 @@ void main() {
     test('a written key is readable verbatim', () async {
       final service = LetterKeyService(InMemorySecureStore());
       final key = await generateLetterKey();
-      await service.write('couple-1', key);
+      expect(await service.add('couple-1', key), isTrue);
       expect(await service.read('couple-1'), key);
+    });
+
+    test('a second key is kept beside the first, and both open letters',
+        () async {
+      final service = LetterKeyService(InMemorySecureStore());
+      final mine = (await service.ensure('couple-1')).key;
+      final theirs = await generateLetterKey();
+      final old = await sealLetter(body: 'old', key: mine);
+      final fresh = await sealLetter(body: 'new', key: theirs);
+
+      expect(await service.add('couple-1', theirs), isTrue);
+      expect(await service.add('couple-1', theirs), isFalse);
+      expect(await service.read('couple-1'), mine,
+          reason: 'sealing must keep using the key the spouse already has');
+      final keys = await service.readAll('couple-1');
+      expect(await openLetterWithAny(sealed: old, keys: keys), 'old');
+      expect(await openLetterWithAny(sealed: fresh, keys: keys), 'new');
+      await expectLater(openLetterWithAny(sealed: old, keys: [theirs]),
+          throwsA(isA<SecretBoxAuthenticationError>()));
     });
   });
 }

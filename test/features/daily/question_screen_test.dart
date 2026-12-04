@@ -62,6 +62,7 @@ QuestionAnswer _answer(String authorId, String text) => QuestionAnswer(
 Future<void> _pumpScreen(
   WidgetTester tester, {
   required List<QuestionAnswer> answers,
+  List<AnswerMark> marks = const [],
 }) async {
   await tester.pumpWidget(ProviderScope(
     overrides: [
@@ -71,6 +72,7 @@ Future<void> _pumpScreen(
       spouseProfileProvider.overrideWith((ref) async => _spouse),
       currentQuestionProvider.overrideWith((ref) async => _question),
       questionAnswersProvider.overrideWith((ref) => Stream.value(answers)),
+      answerMarksProvider.overrideWith((ref) => Stream.value(marks)),
     ],
     child: const MaterialApp(home: QuestionScreen()),
   ));
@@ -97,7 +99,10 @@ void main() {
 
   testWidgets('only the partner answered: composer stays open and their '
       'answer stays hidden', (tester) async {
-    await _pumpScreen(tester, answers: [_answer('spouse', 'The dua you sent')]);
+    // The server withholds the answer itself; only the mark arrives.
+    await _pumpScreen(tester,
+        answers: const [],
+        marks: [AnswerMark(questionId: _question.id, authorId: 'spouse')]);
 
     expect(find.byType(TextField), findsOneWidget);
     expect(find.text('Send answer'), findsOneWidget);

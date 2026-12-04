@@ -100,7 +100,7 @@ class LetterRepository {
   /// error to surface.
   Future<String?> openBody({
     required String letterId,
-    required Uint8List letterKey,
+    required List<Uint8List> letterKeys,
   }) async {
     final row = await _client
         .from('future_letters')
@@ -111,9 +111,9 @@ class LetterRepository {
 
     final bytes = _fromHex(row['body_ciphertext']);
     if (bytes.isEmpty) return null;
-    return openLetter(
+    return openLetterWithAny(
       sealed: SealedLetter.fromBytes(bytes),
-      key: letterKey,
+      keys: letterKeys,
     );
   }
 

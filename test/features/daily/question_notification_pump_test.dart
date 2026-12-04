@@ -102,9 +102,12 @@ class _FakeQuestionRepository extends Fake implements QuestionRepository {
   }
 
   @override
-  Stream<List<QuestionAnswer>> watchCoupleAnswers({required String coupleId}) {
+  Stream<List<AnswerMark>> watchAnswerMarks({required String coupleId}) {
     coupleSubscriptions++;
-    return _replayThenFollow();
+    return _replayThenFollow().map((rows) => [
+          for (final r in rows)
+            AnswerMark(questionId: r.questionId, authorId: r.authorId),
+        ]);
   }
 
   @override

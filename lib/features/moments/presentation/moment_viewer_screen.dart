@@ -40,9 +40,13 @@ class _MomentViewerScreenState extends ConsumerState<MomentViewerScreen>
 
   void _close() => context.canPop() ? context.pop() : context.go('/moments');
 
+  List<Moment>? _open(List<Moment>? all) => all == null
+      ? null
+      : unveiled(all, ref.read(wallSelfIdProvider) ?? '', DateTime.now());
+
   /// +1 = forward in time (newer). The list is newest-first.
   void _step(int delta) {
-    final list = ref.read(momentsProvider).asData?.value ?? const [];
+    final list = _open(ref.read(momentsProvider).asData?.value) ?? const [];
     final i = list.indexWhere((m) => m.id == _currentId) - delta;
     if (i < 0 || i >= list.length) return _close();
     _timer.reset();
@@ -111,7 +115,7 @@ class _MomentViewerScreenState extends ConsumerState<MomentViewerScreen>
 
   @override
   Widget build(BuildContext context) {
-    final list = ref.watch(momentsProvider).asData?.value;
+    final list = _open(ref.watch(momentsProvider).asData?.value);
     final m = list?.where((x) => x.id == _currentId).firstOrNull;
     final self = ref.watch(wallSelfIdProvider);
     final nameFor = ref.watch(wallNameForProvider);

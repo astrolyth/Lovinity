@@ -1,4 +1,5 @@
 // lib/features/chat/domain/chat_service.dart
+import 'dart:async';
 import 'dart:typed_data';
 import 'package:uuid/uuid.dart';
 import '../../../core/crypto/attachment_crypto.dart';
@@ -108,10 +109,17 @@ class ChatService {
         senderDeviceNum: selfDeviceNum,
         copies: copies,
         messageId: const Uuid().v4(),
+        silent: true,
       );
       return true;
     } catch (_) {
       return false;
+    }
+  }
+
+  Future<void> _shareLetterKeys(List<Uint8List> keys) async {
+    for (final key in keys) {
+      await sendLetterKey(key);
     }
   }
 
@@ -163,6 +171,8 @@ class ChatService {
   /// lands on the same local row, keyed by the share's session.
   Future<bool> sendLocation(LocationPayload p) async {
     try {
+      // Only the start of a share is worth a push, not every move.
+      final started = await store.messageExists(p.session);
       await store.upsertLocation(
         id: p.session,
         senderId: selfUserId,
@@ -178,6 +188,7 @@ class ChatService {
         senderDeviceNum: selfDeviceNum,
         copies: copies,
         messageId: const Uuid().v4(),
+        silent: started,
       );
       return true;
     } catch (_) {
@@ -473,13 +484,15 @@ class ChatService {
         // written to the message store, so it cannot surface in the chat
         // thread as an empty or garbled bubble.
         //
-        // Only accepted from the spouse. Ignoring the own-device sync copy
-        // matters: this device generated the key and already holds it, and
-        // re-writing it would be a no-op at best and, if the two devices ever
-        // raced on generation, could overwrite the key the spouse actually
-        // received with a losing one.
-        if (senderId != selfUserId && payload.coupleId == coupleId) {
-          await letterKeys?.write(coupleId, payload.letterKey);
+        // Added, never swapped in: letters already sealed need the old key. A
+        // key that is new here means its sender lacked ours, so send those
+        // back. That ends once every device holds the same set.
+        final keys = letterKeys;
+        if (keys != null && payload.coupleId == coupleId) {
+          final held = await keys.readAll(coupleId);
+          if (await keys.add(coupleId, payload.letterKey)) {
+            unawaited(_shareLetterKeys(held));
+          }
         }
       case LocationPayload():
         await store.upsertLocation(

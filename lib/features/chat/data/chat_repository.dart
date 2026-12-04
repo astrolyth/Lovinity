@@ -15,6 +15,7 @@ class ChatRepository {
     required int senderDeviceNum,
     required List<EncryptedCopy> copies,
     String? messageId,
+    bool silent = false, // no push for the spouse
   }) async {
     final envelopes = [
       for (final c in copies)
@@ -29,6 +30,7 @@ class ChatRepository {
       'p_sender_device_num': senderDeviceNum,
       'p_envelopes': envelopes,
       if (messageId != null) 'p_message_id': messageId,
+      if (silent) 'p_notify_kind': 'silent',
     });
     final row = (rows is List) ? rows.first : rows;
     final m = Map<String, dynamic>.from(row as Map);

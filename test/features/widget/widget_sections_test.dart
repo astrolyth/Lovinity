@@ -163,6 +163,8 @@ void main() {
       '/home/letters',
     );
     expect(widgetTapRoute(Uri.parse('lovinity://share')), isNull);
+    expect(
+        widgetTapRoute(Uri.parse('lovinity://widget/home/settings')), isNull);
     expect(widgetTapRoute(null), isNull);
   });
 }

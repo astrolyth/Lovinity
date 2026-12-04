@@ -42,8 +42,15 @@ export interface DispatchPayload {
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-// Must match the contract from Task 1's dispatch_push() callers.
-const ALLOWED_TYPES = new Set(["chat", "pairing", "wall"]);
+// Every type a dispatch_push() caller in supabase/migrations sends.
+const ALLOWED_TYPES = new Set([
+  "chat",
+  "pairing",
+  "wall",
+  "moment",
+  "moment_nudge",
+  "dua",
+]);
 
 const MAX_TITLE_LEN = 200;
 const MAX_BODY_LEN = 1000;
@@ -65,7 +72,7 @@ export function parseDispatchBody(json: unknown): DispatchBody {
     throw new Error("user_id must be a UUID string");
   }
   if (typeof type !== "string" || !ALLOWED_TYPES.has(type)) {
-    throw new Error("type must be one of 'chat' | 'pairing' | 'wall'");
+    throw new Error(`type must be one of ${[...ALLOWED_TYPES].join(", ")}`);
   }
   if (typeof title !== "string" || title.length === 0 || title.length > MAX_TITLE_LEN) {
     throw new Error(`title must be a non-empty string (max ${MAX_TITLE_LEN} chars)`);

@@ -11,7 +11,11 @@ class TasbihChannel {
     required this.selfId,
     required this.counterId,
     this.throttle = const Duration(milliseconds: 250),
-  }) : _channel = supabase.channel('tasbih:$coupleId') {
+  }) : _channel = supabase.channel(
+          'tasbih:$coupleId',
+          // Realtime admits only the couple (20261203000004).
+          opts: const RealtimeChannelConfig(private: true),
+        ) {
     _channel
         .onBroadcast(
           event: 'tap',

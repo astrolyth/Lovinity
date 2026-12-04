@@ -101,7 +101,7 @@ void main() {
     // And fetching the ciphertext directly by id — the route a modified client
     // would take — returns nothing.
     expect(
-      await recipientRepo.openBody(letterId: sealedId, letterKey: key),
+      await recipientRepo.openBody(letterId: sealedId, letterKeys: [key]),
       isNull,
       reason: 'the ciphertext must not be served before unlock_at',
     );
@@ -119,7 +119,7 @@ void main() {
     );
 
     expect(
-      await recipientRepo.openBody(letterId: openId, letterKey: key),
+      await recipientRepo.openBody(letterId: openId, letterKeys: [key]),
       isNull,
       reason: 'still sealed a moment before its unlock time',
     );
@@ -127,14 +127,14 @@ void main() {
     await Future<void>.delayed(const Duration(seconds: 5));
 
     final opened =
-        await recipientRepo.openBody(letterId: openId, letterKey: key);
+        await recipientRepo.openBody(letterId: openId, letterKeys: [key]);
     expect(opened, 'You made it.',
         reason: 'the same request must succeed once unlock_at has passed');
 
     // The still-sealed one remains sealed — unlocking one letter must not
     // widen access to the rest.
     expect(
-      await recipientRepo.openBody(letterId: sealedId, letterKey: key),
+      await recipientRepo.openBody(letterId: sealedId, letterKeys: [key]),
       isNull,
     );
   });
@@ -187,13 +187,13 @@ void main() {
     // Unlocking is about time, not membership: even fully open, the letter
     // belongs to the couple alone.
     expect(
-      await LetterRepository(husband).openBody(letterId: id, letterKey: key),
+      await LetterRepository(husband).openBody(letterId: id, letterKeys: [key]),
       'private',
       reason: 'sanity check that the letter really did unlock',
     );
     expect(
       await LetterRepository(outsider)
-          .openBody(letterId: id, letterKey: key),
+          .openBody(letterId: id, letterKeys: [key]),
       isNull,
     );
   });

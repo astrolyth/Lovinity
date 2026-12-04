@@ -26,6 +26,15 @@ class QuestionAnswer {
       );
 }
 
+/// That someone answered a question, without what they said. Visible to both
+/// spouses at once; the answer itself only after you've given yours.
+class AnswerMark {
+  const AnswerMark({required this.questionId, required this.authorId});
+
+  final String questionId;
+  final String authorId;
+}
+
 class QuestionRepository {
   QuestionRepository(this._client);
   final SupabaseClient _client;
@@ -46,7 +55,7 @@ class QuestionRepository {
   }
 
   /// Live stream of the couple's answers to one specific question. For UI
-  /// that is showing that question; see [watchCoupleAnswers] for anything
+  /// that is showing that question; see [watchAnswerMarks] for anything
   /// that must observe activity across a queue advance.
   Stream<List<QuestionAnswer>> watchAnswers({
     required String coupleId,
@@ -59,8 +68,22 @@ class QuestionRepository {
             ]);
   }
 
-  /// Live stream of ALL of [coupleId]'s question answers, with no
-  /// question filter.
+  /// Live stream of the couple's answers this user may read: their own, plus
+  /// the spouse's for questions they have answered too (enforced by RLS). A
+  /// spouse's earlier answer isn't re-sent when it becomes readable, so
+  /// re-subscribe after answering.
+  Stream<List<QuestionAnswer>> watchCoupleAnswers({required String coupleId}) {
+    return _client
+        .from('question_answers')
+        .stream(primaryKey: ['id'])
+        .eq('couple_id', coupleId)
+        .map((rows) => [
+              for (final r in rows)
+                QuestionAnswer.fromRow(Map<String, dynamic>.from(r)),
+            ]);
+  }
+
+  /// Live stream of who has answered what, for ALL of [coupleId]'s questions.
   ///
   /// The queue advances server-side the instant both partners have answered,
   /// but a client only re-reads which question is current on an explicit
@@ -76,14 +99,17 @@ class QuestionRepository {
   /// advance and there is no re-baselining to lose an answer to. Use it for
   /// the notification pump; keep using [watchAnswers] for question-scoped UI.
   /// (Same shape as PrayerLogRepository.watchCouple vs watchDay.)
-  Stream<List<QuestionAnswer>> watchCoupleAnswers({required String coupleId}) {
+  Stream<List<AnswerMark>> watchAnswerMarks({required String coupleId}) {
     return _client
-        .from('question_answers')
+        .from('question_answer_marks')
         .stream(primaryKey: ['id'])
         .eq('couple_id', coupleId)
         .map((rows) => [
               for (final r in rows)
-                QuestionAnswer.fromRow(Map<String, dynamic>.from(r)),
+                AnswerMark(
+                  questionId: r['question_id'] as String,
+                  authorId: r['author_id'] as String,
+                ),
             ]);
   }
 
@@ -112,6 +138,7 @@ class QuestionRepository {
         'answer': answer,
       },
       onConflict: 'couple_id,question_id,author_id',
+      ignoreDuplicates: true, // answers are final; a retry is a no-op
     );
   }
 }

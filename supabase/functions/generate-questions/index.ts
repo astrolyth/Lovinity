@@ -27,7 +27,7 @@
 // ./logic.ts so it can be unit tested without --allow-net; same split as
 // push-dispatch.
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
 import Anthropic from "npm:@anthropic-ai/sdk@0.115.0";
 import {
   dedupeKey,

@@ -23,7 +23,7 @@
 // file's top-level `Deno.serve(...)` call requires --allow-net just to be
 // imported, which would break `deno test` if the test imported it directly.
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
 import {
   type DispatchBody,
   type ServiceAccount,
@@ -86,7 +86,9 @@ Deno.serve(async (req: Request) => {
     const { data: tokenRows, error: selectError } = await supabase
       .from("device_push_tokens")
       .select("token, platform")
-      .eq("user_id", payload.user_id);
+      .eq("user_id", payload.user_id)
+      .order("updated_at", { ascending: false })
+      .limit(10); // register_push_token keeps at most this many
 
     if (selectError) {
       console.error("push-dispatch: failed to load device tokens", selectError);

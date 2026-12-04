@@ -45,6 +45,15 @@ void main() {
     expect(g.last.$2.map((m) => m.id), ['c']);
   });
 
+  test('unveiled hides only their moments from today, until you share', () {
+    final now = DateTime(2026, 1, 2, 12);
+    final theirs = _m('t', 'them', DateTime(2026, 1, 2, 9));
+    final old = _m('o', 'them', DateTime(2026, 1, 1, 9));
+    final mine = _m('m', 'me', DateTime(2026, 1, 2, 10));
+    expect(unveiled([theirs, old], 'me', now), [old]);
+    expect(unveiled([mine, theirs, old], 'me', now), [mine, theirs, old]);
+  });
+
   group('partnerStoryStart', () {
     test('opens the oldest unseen partner moment', () {
       final list = [

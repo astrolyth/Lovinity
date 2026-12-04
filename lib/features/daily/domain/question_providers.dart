@@ -30,8 +30,18 @@ final currentQuestionProvider = FutureProvider<QuestionOfDay?>((ref) async {
   return ref.read(questionRepositoryProvider).currentQuestion();
 });
 
+/// Who has answered which question, couple-wide and without the text.
+final answerMarksProvider = StreamProvider<List<AnswerMark>>((ref) {
+  final coupleId =
+      ref.watch(currentCoupleProvider.select((c) => c.asData?.value?.id));
+  if (coupleId == null) return const Stream.empty();
+  return ref
+      .read(questionRepositoryProvider)
+      .watchAnswerMarks(coupleId: coupleId);
+});
+
 /// Live stream of answers for the couple's current queue question. Empty when
-/// no couple / no question yet.
+/// no couple / no question yet. The spouse's is missing until you've answered.
 final questionAnswersProvider =
     StreamProvider<List<QuestionAnswer>>((ref) {
   final coupleId =
@@ -39,15 +49,36 @@ final questionAnswersProvider =
   final questionId =
       ref.watch(currentQuestionProvider.select((q) => q.asData?.value?.id));
   if (coupleId == null || questionId == null) return const Stream.empty();
+  // Re-subscribe once you've answered (here or on another device): that is
+  // when the server starts returning the spouse's existing answer.
+  final selfId =
+      ref.watch(authSessionProvider.select((s) => s.asData?.value?.user.id));
+  ref.watch(answerMarksProvider.select((m) =>
+      m.value?.any((a) => a.questionId == questionId && a.authorId == selfId) ??
+      false));
   return ref.read(questionRepositoryProvider).watchAnswers(
         coupleId: coupleId,
         questionId: questionId,
       );
 });
 
+/// Author ids of everyone who has answered the current question, whether or not
+/// their answer is readable yet.
+final answeredByProvider = Provider<Set<String>>((ref) {
+  final questionId =
+      ref.watch(currentQuestionProvider.select((q) => q.asData?.value?.id));
+  return {
+    for (final m in ref.watch(answerMarksProvider).value ?? const <AnswerMark>[])
+      if (m.questionId == questionId) m.authorId,
+    for (final a
+        in ref.watch(questionAnswersProvider).value ?? const <QuestionAnswer>[])
+      if (a.questionId == questionId) a.authorId,
+  };
+});
+
 /// Writes a notification when the spouse answers a queue question.
 ///
-/// Opens its OWN subscription (`watchCoupleAnswers`) -- it does not share
+/// Opens its OWN subscription (`watchAnswerMarks`) -- it does not share
 /// `questionAnswersProvider`'s -- and diffs that subscription's snapshots by
 /// question+author, so it fires only for a genuinely new partner answer:
 /// never the user's own, and never on the first emission, which is existing
@@ -82,7 +113,7 @@ final questionNotificationPumpProvider = Provider<void>((ref) {
   if (selfId == null || coupleId == null) return;
   final store = ref.read(notificationStoreProvider);
 
-  final detector = newRowDetector<QuestionAnswer>(
+  final detector = newRowDetector<AnswerMark>(
     // The question id is part of the key: this stream spans every question
     // the couple has ever answered, so keying on author alone would collide
     // all of one partner's answers onto a single key and only ever notify
@@ -100,7 +131,7 @@ final questionNotificationPumpProvider = Provider<void>((ref) {
 
   final sub = ref
       .read(questionRepositoryProvider)
-      .watchCoupleAnswers(coupleId: coupleId)
+      .watchAnswerMarks(coupleId: coupleId)
       .listen(detector);
   ref.onDispose(sub.cancel);
 });

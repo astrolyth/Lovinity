@@ -57,11 +57,11 @@ class MomentsScreen extends ConsumerWidget {
                 ),
               ),
               data: (all) {
-                final days = groupByDay(all);
+                // Everything below today's two shots respects the veil.
+                final days = groupByDay(unveiled(all, self, now));
                 final today = vlogDay(now);
-                final todays = days
-                    .where((d) => d.$1 == today)
-                    .expand((d) => d.$2)
+                final todays = all
+                    .where((m) => vlogDay(m.createdAt) == today)
                     .toList();
                 final hers = todays
                     .where((m) => m.senderId != self)
@@ -192,12 +192,9 @@ class MomentsScreen extends ConsumerWidget {
                         'This week',
                         padding: const EdgeInsets.fromLTRB(20, 28, 8, 12),
                         trailing: TextButton.icon(
-                          onPressed: todays.isEmpty && days.isEmpty
+                          onPressed: days.isEmpty
                               ? null
-                              : () => _playDay(
-                                  context,
-                                  todays.isNotEmpty ? today : days.first.$1,
-                                ),
+                              : () => _playDay(context, days.first.$1),
                           icon: const Icon(
                             Icons.play_circle_outline_rounded,
                             size: 18,

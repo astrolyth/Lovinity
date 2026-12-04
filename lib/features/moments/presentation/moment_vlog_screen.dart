@@ -45,7 +45,11 @@ class _MomentVlogScreenState extends ConsumerState<MomentVlogScreen>
     final day = DateTime.tryParse(widget.day);
     if (day == null) return const [];
     final self = ref.read(wallSelfIdProvider) ?? '';
-    final all = ref.read(momentsProvider).asData?.value ?? const [];
+    final all = unveiled(
+      ref.read(momentsProvider).asData?.value ?? const [],
+      self,
+      DateTime.now(),
+    );
     return vlogSlots([
       for (final m in all)
         if (vlogDay(m.createdAt) == day) m,

@@ -37,9 +37,25 @@ const kWidgetKinds = {
   'LovinityLettersWidget': 'LovinityLettersWidget',
 };
 
+/// Every route a widget links to (LovinityWidget.swift,
+/// LovinityWidgetProvider.kt).
+const _widgetRoutes = {
+  '/home',
+  '/home/prayer',
+  '/home/verse',
+  '/home/calendar',
+  '/home/groceries',
+  '/home/letters',
+  '/moments',
+  '/moments/camera',
+};
+
 /// Widget taps open `lovinity://widget/<route>?homeWidget`; this is the route.
+/// Any app can open such a link, so only the widgets' own routes are followed.
 String? widgetTapRoute(Uri? uri) =>
-    uri == null || uri.host != 'widget' || uri.path.isEmpty ? null : uri.path;
+    uri != null && uri.host == 'widget' && _widgetRoutes.contains(uri.path)
+        ? uri.path
+        : null;
 
 /// Writes snapshots into the shared container and asks the OS to redraw.
 ///

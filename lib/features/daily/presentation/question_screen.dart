@@ -55,6 +55,8 @@ class _QuestionScreenState extends ConsumerState<QuestionScreen> {
             questionId: question.id,
             answer: text,
           );
+      // Their answer is readable from now on; the open stream won't re-send it.
+      if (mounted) ref.invalidate(questionAnswersProvider);
       unawaited(LovHaptics.selection());
       _controller.clear();
     } finally {
@@ -70,8 +72,11 @@ class _QuestionScreenState extends ConsumerState<QuestionScreen> {
     final ownName = ref.watch(ownProfileProvider).asData?.value?.displayName;
     final spouseName =
         ref.watch(spouseProfileProvider).asData?.value?.displayName;
-    final answersAsync = ref.watch(questionAnswersProvider);
-    final answers = answersAsync.asData?.value ?? const <QuestionAnswer>[];
+    final answeredBy = ref.watch(answeredByProvider);
+    // `.value`, so a re-subscribe keeps showing what was loaded; filtered by
+    // question below, so it can't show the previous one's.
+    final loaded =
+        ref.watch(questionAnswersProvider).value ?? const <QuestionAnswer>[];
 
     // On "Next question" the invalidate refreshes seamlessly: the state stays
     // AsyncData carrying the previous question with `isLoading` set, so
@@ -83,7 +88,9 @@ class _QuestionScreenState extends ConsumerState<QuestionScreen> {
     // from a genuine AsyncData and a null means exactly one thing: the queue
     // is exhausted.
     final q = questionAsync.value;
+    final answers = loaded.where((a) => a.questionId == q?.id);
     final myId = session?.user.id;
+    final spouseAnswered = answeredBy.any((id) => id != myId);
     final myAnswer =
         answers.where((a) => a.authorId == myId).cast<QuestionAnswer?>().firstOrNull;
     final spouseAnswer = answers
@@ -189,15 +196,17 @@ class _QuestionScreenState extends ConsumerState<QuestionScreen> {
 
             const SizedBox(height: LovSpace.xxl),
 
-            // Spouse's answer (blurred until you've answered)
+            // Spouse's answer (withheld by the server until you've answered)
             LovEnter(
               delay: const Duration(milliseconds: 280),
               child: _AnswerBlock(
                 label: spouseName ?? 'Your spouse',
                 answer: spouseAnswer?.answer,
                 isOwn: false,
-                hidden: myAnswer == null && spouseAnswer != null,
-                pending: spouseAnswer == null,
+                hidden: myAnswer == null && spouseAnswered,
+                pending: myAnswer == null
+                    ? !spouseAnswered
+                    : spouseAnswer == null,
               ),
             ),
 

@@ -139,6 +139,10 @@ class ChatStore {
           ),
           onConflict: DoUpdate(
             (_) => ChatMessagesCompanion(body: Value(json)),
+            // The sender picks [id]; it must not reach any other message.
+            where: (old) =>
+                old.attachmentKind.equals('location') &
+                old.senderId.equals(senderId),
           ),
         );
   }
