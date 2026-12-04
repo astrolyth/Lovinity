@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../shared/models/care_tip.dart';
+import '../../../core/widgets/lov_brand.dart';
 import '../domain/care_providers.dart';
 import '../../cycle/domain/cycle_providers.dart';
 
@@ -30,7 +31,7 @@ class CareScreen extends ConsumerWidget {
           ),
           Expanded(
             child: async.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => const LovLoader(),
               error: (e, _) => Center(child: Text('Could not load: $e')),
               data: (tips) => ListView(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),

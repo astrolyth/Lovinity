@@ -29,7 +29,7 @@ class LessonListScreen extends ConsumerWidget {
         onPressed: () => context.pop(),
       ),
       child: lessonsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const LovLoader(),
         error: (e, _) => Center(
           child:
               Text('Could not load lessons', style: theme.textTheme.bodyMedium),

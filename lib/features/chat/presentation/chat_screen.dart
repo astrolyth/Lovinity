@@ -82,7 +82,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           _ChatHeader(name: spouseName.isEmpty ? 'Your spouse' : spouseName),
           Expanded(
             child: messagesAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => const LovLoader(),
               error: (e, _) => Center(
                 child: Text(
                   'Could not load messages',
@@ -321,7 +321,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           return duas.when(
             loading: () => const Padding(
               padding: EdgeInsets.all(24),
-              child: Center(child: CircularProgressIndicator()),
+              child: LovLoader(),
             ),
             error: (_, _) => const Padding(
               padding: EdgeInsets.all(24),

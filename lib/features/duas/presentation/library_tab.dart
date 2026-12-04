@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/lov_brand.dart';
 import '../data/dua_library_repository.dart';
 import '../domain/dua_library_providers.dart';
 import '../domain/dua_search.dart';
@@ -26,7 +27,7 @@ class _LibraryTabState extends ConsumerState<LibraryTab> {
     final theme = Theme.of(context);
     final async = ref.watch(duaLibraryProvider);
     return async.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const LovLoader(),
       error: (e, _) => const LibraryRetry(),
       data: (all) {
         if (all.isEmpty) {

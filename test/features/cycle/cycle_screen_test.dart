@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lovinity/core/widgets/lov_brand.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lovinity/shared/models/cycle_record.dart';
 import 'package:lovinity/shared/models/user_profile.dart';
@@ -122,7 +123,7 @@ void main() {
       child: MaterialApp(home: CycleScreen()),
     ));
     // No pump beyond the initial frame: ownProfileProvider is still loading.
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(LovLoader), findsOneWidget);
     expect(find.text('Start period'), findsNothing);
   });
 }

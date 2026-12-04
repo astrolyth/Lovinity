@@ -39,13 +39,14 @@ const groups = [
   <title>Tour · Lovinity</title>
   <meta name="description" content="Every Lovinity screen, live and exactly as it is in the app." />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap" />
 </head>
 <body>
   <nav class="nav" aria-label="Main">
-    <a class="logo" href="/"><img src="/brand/lovinity-mark.svg" alt="" width="34" height="24" />Lovinity</a>
+    <a class="logo" href="/"><img src="/brand/lovinity-mark.svg" alt="" width="38" height="38" /><span class="word" role="img" aria-label="Lovinity">LOVINITY</span></a>
     <div class="links">{groups.map((g) => <a href={`#${g.id}`}>{g.label}</a>)}</div>
     <a class="btn primary" href="/#join">Join the waitlist</a>
   </nav>

@@ -3,6 +3,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lovinity/core/widgets/lov_brand.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lovinity/shared/models/care_tip.dart';
 import 'package:lovinity/features/care/domain/care_providers.dart';
@@ -42,6 +43,6 @@ void main() {
     await tester.pump();
 
     expect(find.textContaining('not medical advice'), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(LovLoader), findsOneWidget);
   });
 }

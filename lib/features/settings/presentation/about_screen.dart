@@ -14,19 +14,18 @@ class AboutScreen extends StatelessWidget {
       child: ListView(
         children: [
           const SizedBox(height: LovSpace.lg),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(LovRadius.lg),
-            child: Image.asset('assets/branding/logo_full.jpg'),
-          ),
-          const SizedBox(height: LovSpace.xl),
+          const Center(child: LovMark.emblem(size: 280)),
+          const SizedBox(height: LovSpace.lg),
+          const Center(child: LovWordmark(size: 30)),
+          const SizedBox(height: LovSpace.lg),
           Text(
-            'Lovinity',
+            'Together in every prayer',
             textAlign: TextAlign.center,
-            style: theme.textTheme.displaySmall,
+            style: theme.textTheme.titleLarge,
           ),
-          const SizedBox(height: LovSpace.xs),
+          const SizedBox(height: LovSpace.sm),
           Text(
-            'A private space, for the two of you.',
+            'Love · Loyalty · Lifelong · Link · Long distance',
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurface.withValues(alpha: 0.7),

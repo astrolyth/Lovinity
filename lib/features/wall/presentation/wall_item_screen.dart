@@ -648,7 +648,7 @@ class _VideoPlayerState extends State<_VideoPlayer> {
     if (!_c.value.isInitialized) {
       return const ColoredBox(
         color: Colors.black,
-        child: Center(child: CircularProgressIndicator()),
+        child: LovLoader(),
       );
     }
     return Semantics(

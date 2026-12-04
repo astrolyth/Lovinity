@@ -86,7 +86,7 @@ Future<void> _reschedule(
     if (!pushReady) {
       await plugin.initialize(
         settings: const InitializationSettings(
-          android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+          android: AndroidInitializationSettings('@drawable/ic_lovinity'),
           iOS: DarwinInitializationSettings(),
         ),
       );

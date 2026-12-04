@@ -429,7 +429,7 @@ class SettingsScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 18),
               number.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () => const LovLoader(),
                 error: (_, _) => Text(
                   "Couldn't load the safety number.",
                   style: TextStyle(color: p.muted),

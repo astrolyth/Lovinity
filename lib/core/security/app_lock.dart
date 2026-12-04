@@ -108,7 +108,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.lock_outline_rounded, size: 56, color: p.accent),
+                      const LovMark(size: 84),
                       const SizedBox(height: 18),
                       Text(
                         'Lovinity is locked',

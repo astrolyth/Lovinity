@@ -34,7 +34,7 @@ class MomentsScreen extends ConsumerWidget {
           children: [
             const Positioned.fill(child: LovAmbient()),
             list.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => const LovLoader(),
               error: (_, _) => Padding(
                 padding: EdgeInsets.fromLTRB(20, top + 14, 20, 0),
                 child: Column(

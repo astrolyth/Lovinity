@@ -42,7 +42,7 @@ class WeekPlanScreen extends ConsumerWidget {
         ),
       ],
       child: plansAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const LovLoader(),
         error: (e, _) => Center(
           child: Text('Could not load the plan',
               style: theme.textTheme.bodyMedium),

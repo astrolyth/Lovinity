@@ -10,6 +10,8 @@ import 'package:flutter/services.dart';
 import '../theme/theme.dart';
 import '../theme/typography.dart';
 
+export 'lov_brand.dart';
+
 /// Apple-like spring used for releases and slides (CSS `--spring`).
 const lovSpring = Cubic(.2, .9, .25, 1);
 

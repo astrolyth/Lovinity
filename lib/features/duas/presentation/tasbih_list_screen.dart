@@ -27,7 +27,7 @@ class TasbihListScreen extends ConsumerWidget {
         label: const Text('New goal'),
       ),
       child: async.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const LovLoader(),
         error: (e, _) =>
             Center(child: Text('Could not load', style: theme.textTheme.bodyMedium)),
         data: (list) => list.isEmpty

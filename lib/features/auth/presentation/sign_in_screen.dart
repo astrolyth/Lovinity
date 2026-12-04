@@ -166,7 +166,12 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const SizedBox(height: 22),
+                  const SizedBox(height: 6),
+                  const Align(
+                    alignment: Alignment.centerLeft,
+                    child: LovMark(size: 56),
+                  ),
+                  const SizedBox(height: 14),
                   LovRise(
                     child: Text(
                       'Welcome back',

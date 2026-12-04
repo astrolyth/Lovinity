@@ -42,7 +42,7 @@ class CycleScreen extends ConsumerWidget {
         if (!profileReady)
           const SliverFillRemaining(
             hasScrollBody: false,
-            child: Center(child: CircularProgressIndicator()),
+            child: LovLoader(),
           )
         else
           SliverToBoxAdapter(

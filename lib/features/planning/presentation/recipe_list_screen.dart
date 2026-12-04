@@ -28,7 +28,7 @@ class RecipeListScreen extends ConsumerWidget {
         child: const Icon(Icons.add),
       ),
       child: recipesAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const LovLoader(),
         error: (e, _) => Center(
           child: Text('Could not load recipes',
               style: theme.textTheme.bodyMedium),

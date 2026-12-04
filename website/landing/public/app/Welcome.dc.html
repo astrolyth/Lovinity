@@ -235,7 +235,7 @@ body{-webkit-font-smoothing:antialiased;font-optical-sizing:auto}
         </g>
       </svg>
 
-      <h1 class="disp title plain" style="margin: 22px 0 0; font-size: 52px; font-weight: 500; line-height: 1" aria-label="Lovinity">
+      <h1 class="disp title plain" style="margin: 22px 0 0; font-size: 38px; font-weight: 500; line-height: 1; letter-spacing: 0; gap: .2em" aria-label="Lovinity">
         <sc-for list="{{letters}}" as="l" hint-placeholder-count="8"><span aria-hidden="true" style="animation-delay: {{l.d}}">{{l.c}}</span></sc-for>
       </h1>
       <p class="rise" style="margin: 14px 0 0; font-size: 18px; line-height: 1.45; color: var(--text-2); animation-delay: 1s">A private space for the two of you to<br>
@@ -326,7 +326,7 @@ class Component extends DCLogic {
     return {
       intro: s.step === 'intro', signIn: s.step === 'signin', code: s.step === 'code',
       stars, rowA: row(a), rowB: row(b),
-      letters: 'Lovinity'.split('').map((c, i) => ({ c, d: (0.55 + i * 0.05).toFixed(2) + 's' })),
+      letters: 'LOVINITY'.split('').map((c, i) => ({ c, d: (0.55 + i * 0.05).toFixed(2) + 's' })),
       // spotlight follows the pointer without a re-render
       spot: (e) => { const el = e.currentTarget, r = el.getBoundingClientRect(); el.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%'); el.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%'); },
       email: s.email, emailShown: s.email || 'you@example.com', noEmail: !/.+@.+\..+/.test(s.email),

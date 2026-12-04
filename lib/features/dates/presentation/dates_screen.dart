@@ -32,7 +32,7 @@ class DatesScreen extends ConsumerWidget {
         onPressed: () => context.pop(),
       ),
       child: ideasAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const LovLoader(),
         error: (e, _) => Center(
           child: Text('Could not load ideas',
               style: theme.textTheme.bodyMedium),

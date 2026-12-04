@@ -96,7 +96,7 @@ class _GroceryListScreenState extends ConsumerState<GroceryListScreen> {
           ),
           Expanded(
             child: itemsAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
+              loading: () => const LovLoader(),
               error: (e, _) => Center(
                 child: Text('Could not load the list',
                     style: theme.textTheme.bodyMedium),

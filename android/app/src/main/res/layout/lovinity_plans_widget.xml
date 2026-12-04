@@ -29,7 +29,7 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <TextView android:id="@+id/widget_eyebrow" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="PLANS" android:textSize="10sp" android:letterSpacing="0.09" android:fontFamily="sans-serif-medium" android:maxLines="1" android:textColor="#F2C14E" />
+        <TextView android:id="@+id/widget_eyebrow" android:drawableStart="@drawable/ic_lovinity_eyebrow" android:drawablePadding="6dp" android:gravity="center_vertical" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="PLANS" android:textSize="10sp" android:letterSpacing="0.09" android:fontFamily="sans-serif-medium" android:maxLines="1" android:textColor="#F2C14E" />
 
         <TextView android:id="@+id/widget_empty" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textSize="14sp" android:textColor="#A79E8E" android:visibility="gone" />
 

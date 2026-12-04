@@ -563,14 +563,14 @@ class _EmblemPainter extends CustomPainter {
       old.draw != draw || old.orbit != orbit || old.p != p;
 }
 
-/// "Lovinity", letter by letter, rising out of a blur.
+/// The wordmark, letter by letter, rising out of a blur.
 class _Title extends StatelessWidget {
   const _Title();
 
   @override
   Widget build(BuildContext context) {
     final p = context.lov;
-    final style = lovDisplay(context, size: 52, height: 1).copyWith(
+    final style = LovWordmark.style(38, p.text).copyWith(
       shadows: [Shadow(color: p.accent.withValues(alpha: .35), blurRadius: 30)],
     );
     return Semantics(
@@ -580,7 +580,8 @@ class _Title extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          for (final (i, ch) in 'Lovinity'.characters.indexed)
+          const SizedBox(width: 38 * .2), // balances the last letter's spacing
+          for (final (i, ch) in 'LOVINITY'.characters.indexed)
             LovRise(
               delay: Duration(milliseconds: 300 + 70 * i),
               offset: const Offset(0, 18),

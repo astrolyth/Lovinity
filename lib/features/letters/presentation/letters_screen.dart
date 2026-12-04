@@ -44,7 +44,7 @@ class LettersScreen extends ConsumerWidget {
           loading: () => [
             const SliverFillRemaining(
               hasScrollBody: false,
-              child: Center(child: CircularProgressIndicator()),
+              child: LovLoader(),
             ),
           ],
           error: (e, _) => [

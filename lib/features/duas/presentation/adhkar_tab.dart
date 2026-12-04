@@ -44,13 +44,13 @@ class _AdhkarTabState extends ConsumerState<AdhkarTab> {
     );
     if (dayKey == null || selfId == null) {
       return profile.isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? const LovLoader()
           : note('Adhkar are on their way.');
     }
     return ref
         .watch(duaLibraryProvider)
         .when(
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const LovLoader(),
           error: (e, _) => const LibraryRetry(),
           data: (all) {
             final bySet = {
@@ -201,7 +201,7 @@ class _SetCardState extends ConsumerState<_SetCard> {
           child: counts == null
               ? const Padding(
                   padding: EdgeInsets.all(24),
-                  child: Center(child: CircularProgressIndicator()),
+                  child: LovLoader(),
                 )
               : Column(
                   children: [

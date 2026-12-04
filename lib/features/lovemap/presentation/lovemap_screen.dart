@@ -33,7 +33,7 @@ class LoveMapScreen extends ConsumerWidget {
         onPressed: () => context.pop(),
       ),
       child: quizzesAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const LovLoader(),
         error: (e, _) => Center(
           child: Text('Could not load questions',
               style: theme.textTheme.bodyMedium),

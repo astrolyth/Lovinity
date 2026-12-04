@@ -50,7 +50,7 @@ import '../../features/wall/presentation/wall_screen.dart';
 import '../motion/motion.dart';
 import '../widgets/lov_tab_bar.dart';
 import '../theme/tokens.dart';
-import '../theme/typography.dart';
+import '../widgets/lov_kit.dart';
 
 final _rootKey = GlobalKey<NavigatorState>();
 
@@ -434,34 +434,14 @@ class _SplashScreenState extends State<_SplashScreen>
               child: child,
             ),
           ),
-          child: Hero(
-            tag: 'lovinity-mark',
-            flightShuttleBuilder: (_, _, _, _, _) => Material(
-              type: MaterialType.transparency,
-              child: Text(
-                'Lovinity',
-                style: TextStyle(
-                  fontFamily: LovTypography.display,
-                  fontSize: 42,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: -1.2,
-                  color: theme.colorScheme.primary,
-                ),
-              ),
-            ),
-            child: Material(
-              type: MaterialType.transparency,
-              child: Text(
-                'Lovinity',
-                style: TextStyle(
-                  fontFamily: LovTypography.display,
-                  fontSize: 42,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: -1.2,
-                  color: theme.colorScheme.primary,
-                ),
-              ),
-            ),
+          // The mark sits where the native splash left it.
+          child: const Stack(
+            alignment: Alignment.center,
+            clipBehavior: Clip.none,
+            children: [
+              LovMark(size: 116),
+              Positioned(top: 136, child: LovWordmark(size: 22)),
+            ],
           ),
         ),
       ),

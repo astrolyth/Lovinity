@@ -261,10 +261,12 @@ void main() {
         );
       }),
     ));
+    await tester.pump(const Duration(minutes: 2));
     await tester.pumpAndSettle();
     expect(find.text("Couldn't reach your duas right now."), findsOneWidget);
     final before = lib.calls;
     await tester.tap(find.text('Try again'));
+    await tester.pump(const Duration(minutes: 2));
     await tester.pumpAndSettle();
     expect(lib.calls, greaterThan(before));
     expect(find.text('Try again'), findsOneWidget); // still offline
